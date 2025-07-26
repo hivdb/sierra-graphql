@@ -22,6 +22,9 @@ import graphql.schema.*;
 import static graphql.Scalars.*;
 import static graphql.schema.GraphQLObjectType.newObject;
 
+import java.util.List;
+
+import edu.stanford.hivdb.motif.MotifMatch;
 import edu.stanford.hivdb.sequences.AlignedGeneSeq;
 import edu.stanford.hivdb.utilities.SimpleMemoizer;
 import edu.stanford.hivdb.viruses.Virus;
@@ -34,6 +37,7 @@ import static edu.stanford.hivdb.graphql.MutationSetDef.*;
 import static edu.stanford.hivdb.graphql.GeneDef.*;
 import static edu.stanford.hivdb.graphql.UnsequencedRegionsDef.*;
 import static edu.stanford.hivdb.graphql.FrameShiftDef.*;
+import static edu.stanford.hivdb.graphql.MotifMatchDef.*;
 
 public class AlignedGeneSequenceDef {
 
@@ -52,6 +56,10 @@ public class AlignedGeneSequenceDef {
 			.dataFetcher(
 				coordinates("AlignedGeneSequence", "adjustedAlignedNAs"),
 				adjustedAlignedNAsFetcher
+			)
+			.dataFetcher(
+				coordinates("AlignedGeneSequence", "motifMatches"),
+				motifMatchesFetcher
 			)
 			.build()
 		);
@@ -75,6 +83,13 @@ public class AlignedGeneSequenceDef {
 		} else {
 			return seq.getAdjustedAlignedNAs(strain);
 		}
+	};
+	
+	public static DataFetcher<List<MotifMatch>> motifMatchesFetcher = env -> {
+		AlignedGeneSeq<?> seq = env.getSource();
+		String pattern = env.getArgument("pattern");
+		List<MotifMatch> matches = seq.getMotifMatches(pattern);
+		return matches;
 	};
 
 	public static SimpleMemoizer<GraphQLObjectType> oAlignedGeneSequence = new SimpleMemoizer<>(
@@ -213,6 +228,15 @@ public class AlignedGeneSequenceDef {
 				.type(oUnsequencedRegions.get(virusName))
 				.name("unsequencedRegions")
 				.description("The unsequenced regions of this aligned gene sequence.")
+			)
+			.field(field -> field
+				.type(new GraphQLList(oMotifMatch))
+				.name("motifMatches")
+				.argument(arg -> arg
+					.name("pattern")
+					.type(GraphQLNonNull.nonNull(GraphQLString))
+					.description("A pattern for searching the motif matches. For example: N-~P-[ST] stands for potential N-linked glycosylation sites")
+				)
 			)
 			.build()
 		)
