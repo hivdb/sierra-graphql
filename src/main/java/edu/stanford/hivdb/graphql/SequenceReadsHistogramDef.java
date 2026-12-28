@@ -16,11 +16,26 @@ import edu.stanford.hivdb.seqreads.SequenceReadsHistogram;
 import edu.stanford.hivdb.seqreads.SequenceReadsHistogram.AggregationOption;
 import edu.stanford.hivdb.seqreads.SequenceReadsHistogram.HistogramBin;
 import edu.stanford.hivdb.seqreads.SequenceReadsHistogram.WithSequenceReadsHistogram;
+import static edu.stanford.hivdb.graphql.Exceptions.*;
 
 public class SequenceReadsHistogramDef {
 
+	private static final int MAXIMUM_HISTOGRAM_BINS = 200;
+
 	public static GraphQLEnumType enumAggregationOption;
 	public static GraphQLObjectType oSeqReadsHistogramBin;
+
+	/**
+	 * The bin number decides both the response size and the counting time, so
+	 * it must be checked before the histogram is created.
+	 */
+	protected static void checkNumBins(int numBins) {
+		if (numBins < 0 || numBins > MAXIMUM_HISTOGRAM_BINS) {
+			throw new HistogramBinsLimitExceededException(String.format(
+				"Number of histogram bins must be between 0 and %d, but %d requested.",
+				MAXIMUM_HISTOGRAM_BINS, numBins));
+		}
+	}
 
 	public static DataFetcher<SequenceReadsHistogram<?>> seqReadsHistogramDataFetcher = env -> {
 		WithSequenceReadsHistogram<?> seqReads = env.getSource();
@@ -30,6 +45,7 @@ public class SequenceReadsHistogramDef {
 		List<Double> binTicks = env.getArgument("binTicks");
 		boolean cumulative = env.getArgument("cumulative");
 		AggregationOption aggBy = env.getArgument("aggregatesBy");
+		checkNumBins(numBins != null ? numBins : binTicks.size());
 		if (numBins != null) {
 			return seqReads.getHistogram(
 				lowerLimit, upperLimit, numBins,
@@ -154,12 +170,12 @@ public class SequenceReadsHistogramDef {
 		.argument(arg -> arg
 		 	.name("numBins")
 		 	.type(GraphQLInt)
-		 	.description("Number of bins wanted in this histogram. (either `numBins` or `binTicks` must be provided)"))
+		 	.description("Number of bins wanted in this histogram. (either `numBins` or `binTicks` must be provided; at most " + MAXIMUM_HISTOGRAM_BINS + " bins)"))
 		.argument(arg -> arg
 		 	.name("binTicks")
 		 	.type(new GraphQLList(GraphQLFloat))
 		 	.defaultValue(Arrays.asList(0.001, 0.002, 0.005, 0.01, 0.02, 0.05, 0.1, 0.2))
-		 	.description("Bin ticks wanted in this histogram. (either `numBins` or `binTicks` must be provided)"))
+		 	.description("Bin ticks wanted in this histogram. (either `numBins` or `binTicks` must be provided; at most " + MAXIMUM_HISTOGRAM_BINS + " bins)"))
 		.argument(arg -> arg
 			.name("cumulative")
 			.type(GraphQLBoolean)

@@ -18,6 +18,7 @@
 
 package edu.stanford.hivdb.graphql;
 
+import graphql.GraphQL;
 import graphql.schema.*;
 import graphql.schema.GraphQLCodeRegistry.Builder;
 
@@ -72,6 +73,7 @@ import static edu.stanford.hivdb.graphql.PositionCodonReadsDef.*;
 public class SierraSchema {
 
 	private static int MAXIMUM_SEQUENCES_PER_PAYLOAD;
+	private static int MAXIMUM_FIELDS_PER_QUERY;
 	private static Map<Virus<?>, GraphQLSchema> schemaSingletons = new HashMap<>();
 
 	static {
@@ -80,6 +82,12 @@ public class SierraSchema {
 			maxSeqs = "120";
 		}
 		MAXIMUM_SEQUENCES_PER_PAYLOAD = Integer.parseInt(maxSeqs);
+
+		String maxFields = System.getenv("MAXIMUM_FIELDS_PER_QUERY");
+		if (maxFields == null) {
+			maxFields = "500";
+		}
+		MAXIMUM_FIELDS_PER_QUERY = Integer.parseInt(maxFields);
 	}
 
 	private static <VirusT extends Virus<VirusT>> DataFetcher<List<AlignedSequence<VirusT>>> makeSequenceAnalysisDataFetcher(VirusT virusIns) {
@@ -372,5 +380,17 @@ public class SierraSchema {
 			);
 		}
 		return schemaSingletons.get(virusIns);
+	}
+
+	/**
+	 * Creates the GraphQL executor for public web services.
+	 *
+	 * Always use this method instead of building one directly from
+	 * `makeSchema`, otherwise the query limits are not applied.
+	 */
+	public static <T extends Virus<T>> GraphQL makeGraphQL(T virusIns) {
+		return GraphQL.newGraphQL(makeSchema(virusIns))
+			.instrumentation(new QueryLimitInstrumentation(MAXIMUM_FIELDS_PER_QUERY))
+			.build();
 	}
 }
