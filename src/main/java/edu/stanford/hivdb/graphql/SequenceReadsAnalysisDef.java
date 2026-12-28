@@ -150,6 +150,9 @@ public class SequenceReadsAnalysisDef {
 			((List<?>) input.get("allReads"))
 			.stream()
 			.map(pcr -> toPositionCodonReads(strain, (Map<?, ?>) pcr))
+			// Positions are caller-controlled and used downstream to size the
+			// padding around reads, so out-of-range ones must not get through.
+			.filter(pcr -> isPositionInGene(pcr))
 			.collect(Collectors.toList()));
 		if (allReads == null) {
 			throw new GraphQLException("`allReads` is a required field but doesn't have value");
