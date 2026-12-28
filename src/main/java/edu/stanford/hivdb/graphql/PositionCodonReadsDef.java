@@ -72,6 +72,12 @@ public class PositionCodonReadsDef {
 			allCodonReads);
 	}
 
+	/** Tests if the position is between 1 and the amino acid size of its gene. */
+	protected static boolean isPositionInGene(PositionCodonReads<?> pcr) {
+		long position = pcr.getPosition();
+		return position >= 1 && position <= pcr.getGene().getAASize();
+	}
+
 	public static GraphQLInputObjectType iOneCodonReads = newInputObject()
 		.name("OneCodonReadsInput")
 		.description("A single codon reads.")
@@ -187,7 +193,9 @@ public class PositionCodonReadsDef {
 			.field(field -> field
 				.type(GraphQLInt)
 				.name("position")
-				.description("Codon/amino acid position."))
+				.description(
+					"Codon/amino acid position (1-based). Reads at positions " +
+					"outside of the gene are ignored."))
 			.field(field -> field
 				.type(GraphQLLong)
 				.name("totalReads")
