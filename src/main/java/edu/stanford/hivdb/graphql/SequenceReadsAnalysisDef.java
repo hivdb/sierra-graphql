@@ -48,6 +48,7 @@ import edu.stanford.hivdb.seqreads.CutoffCalculator.CutoffKeyPoint;
 import edu.stanford.hivdb.seqreads.GeneSequenceReads;
 import edu.stanford.hivdb.seqreads.OneCodonReadsCoverage;
 import edu.stanford.hivdb.seqreads.SequenceReads;
+import edu.stanford.hivdb.seqreads.SequenceReadsAssembler;
 import edu.stanford.hivdb.utilities.Json;
 import edu.stanford.hivdb.utilities.SimpleMemoizer;
 import edu.stanford.hivdb.utilities.ValidationResult;
@@ -136,6 +137,28 @@ public class SequenceReadsAnalysisDef {
 	};
 	
 	
+	/**
+	 * Tests if an untranslated region stays within the reference genome.
+	 *
+	 * The assembler pads the consensus by the distance between the submitted
+	 * region and the configured one, so this distance must be bounded.
+	 */
+	private static <VirusT extends Virus<VirusT>> boolean isWithinReference(
+		UntranslatedRegion utr, Strain<VirusT> strain
+	) {
+		SequenceReadsAssembler<VirusT> assembler = strain.getSequenceReadsAssembler();
+		if (assembler == null || utr.getRefStart() == null || utr.getRefEnd() == null) {
+			return true;
+		}
+		long lastNA = assembler.getRegions().stream()
+			.filter(region -> region.getRefEnd() != null)
+			.mapToLong(region -> region.getRefEnd())
+			.max()
+			// no untranslated region is configured, hence none will be assembled
+			.orElse(Long.MAX_VALUE);
+		return utr.getRefStart() >= 1 && utr.getRefEnd() <= lastNA;
+	}
+
 	public static <VirusT extends Virus<VirusT>> SequenceReads<VirusT> toSequenceReadsList(Map<String, Object> input) {
 		String name = (String) input.get("name");
 		if (name == null) {
@@ -168,6 +191,7 @@ public class SequenceReadsAnalysisDef {
 				(Long) (((Map<?, ?>) utr).get("refEnd")),
 				(String) (((Map<?, ?>) utr).get("consensus"))
 			))
+			.filter(utr -> isWithinReference(utr, strain))
 			.collect(Collectors.toList())
 		);
 		
@@ -194,11 +218,15 @@ public class SequenceReadsAnalysisDef {
 		.field(field -> field
 			.type(GraphQLLong)
 			.name("refStart")
-			.description("Absolute position (1-based) where this untranslated region started."))
+			.description(
+				"Absolute position (1-based) where this untranslated region started. " +
+				"The region is ignored if it exceeds the reference genome."))
 		.field(field -> field
 			.type(GraphQLLong)
 			.name("refEnd")
-			.description("Absolute position (1-based) where this untranslated region ended."))
+			.description(
+				"Absolute position (1-based) where this untranslated region ended. " +
+				"The region is ignored if it exceeds the reference genome."))
 		.field(field -> field
 			.type(GraphQLString)
 			.name("consensus")
