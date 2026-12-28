@@ -11,6 +11,7 @@ import java.util.List;
 import java.util.function.UnaryOperator;
 
 import static edu.stanford.hivdb.graphql.SequenceReadsHistogramDef.enumAggregationOption;
+import static edu.stanford.hivdb.graphql.SequenceReadsHistogramDef.checkNumBins;
 import static edu.stanford.hivdb.seqreads.SequenceReadsHistogram.AggregationOption;
 import static edu.stanford.hivdb.seqreads.SequenceReadsHistogramByCodonReads.WithSequenceReadsHistogramByCodonReads;
 
@@ -25,6 +26,7 @@ public class SequenceReadsHistogramByCodonReadsDef {
 		WithSequenceReadsHistogramByCodonReads<?> seqReads = env.getSource();
 		List<Double> codonReadsCutoffs = env.getArgument("codonReadsCutoffs");
 		AggregationOption aggBy = env.getArgument("aggregatesBy");
+		checkNumBins(codonReadsCutoffs.size());
 		return seqReads.getHistogramByCodonReads(
 			codonReadsCutoffs.toArray(new Long[codonReadsCutoffs.size()]),
 			aggBy);

@@ -30,6 +30,14 @@ public class Exceptions {
 	    }
 	}
 
+	protected static class HistogramBinsLimitExceededException extends GraphQLException {
+		private static final long serialVersionUID = 6021850637113486217L;
+
+		protected HistogramBinsLimitExceededException(String message) {
+	        super(message);
+	    }
+	}
+
 	protected static class SequenceSizeLimitExceededException extends GraphQLException {
 		private static final long serialVersionUID = -4610799539466655566L;
 
