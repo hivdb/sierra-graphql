@@ -26,6 +26,7 @@ import java.util.Set;
 
 import graphql.schema.DataFetcher;
 import graphql.schema.DataFetchingEnvironment;
+import graphql.schema.GraphQLEnumType;
 import graphql.schema.PropertyDataFetcherHelper;
 
 public class ExtGraphQL {
@@ -74,6 +75,20 @@ public class ExtGraphQL {
 
 	}
 	
+	/**
+	 * Builds an enum whose values depend on the data of a virus. GraphQL
+	 * doesn't allow an empty enum, but some viruses have for example no drugs.
+	 */
+	public static GraphQLEnumType buildEnum(GraphQLEnumType.Builder builder) {
+		GraphQLEnumType enumType = builder.build();
+		if (enumType.getValues().isEmpty()) {
+			enumType = builder
+				.value("NOT_AVAILABLE", "NOT_AVAILABLE", "Placeholder, never returned.")
+				.build();
+		}
+		return enumType;
+	}
+
 	public static Object getPropertyViaMethod(String propertyName, Object source, DataFetchingEnvironment environment) {
 		Object defaultMethod = PropertyDataFetcherHelper.getPropertyValue(
 			propertyName, source, environment.getFieldType(), () -> environment);
