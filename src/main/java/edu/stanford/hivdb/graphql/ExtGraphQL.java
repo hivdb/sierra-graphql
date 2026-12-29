@@ -26,7 +26,6 @@ import java.util.Set;
 
 import graphql.schema.DataFetcher;
 import graphql.schema.DataFetchingEnvironment;
-import graphql.schema.PropertyDataFetcher;
 import graphql.schema.PropertyDataFetcherHelper;
 
 public class ExtGraphQL {
@@ -35,12 +34,15 @@ public class ExtGraphQL {
 		return env.getSource();
 	};
 	
-	public static class ExtPropertyDataFetcher<T> extends PropertyDataFetcher<T> {
+	/**
+	 * Doesn't extend PropertyDataFetcher: since version 20, graphql-java calls
+	 * another method of that class, which would bypass `get` below.
+	 */
+	public static class ExtPropertyDataFetcher<T> implements DataFetcher<T> {
 
 		private final String propertyName;
 
 		public ExtPropertyDataFetcher(String propertyName) {
-			super(propertyName);
 			this.propertyName = propertyName;
 		}
 
@@ -74,7 +76,7 @@ public class ExtGraphQL {
 	
 	public static Object getPropertyViaMethod(String propertyName, Object source, DataFetchingEnvironment environment) {
 		Object defaultMethod = PropertyDataFetcherHelper.getPropertyValue(
-			propertyName, source, environment.getFieldType(), environment);
+			propertyName, source, environment.getFieldType(), () -> environment);
 		if (defaultMethod != null) {
 			return defaultMethod;
 		}
@@ -82,7 +84,7 @@ public class ExtGraphQL {
 			Method method = source.getClass().getMethod(propertyName);
       return method.invoke(source);
 		} catch (NoSuchMethodException e) {
-			if (propertyName == "text") {
+			if ("text".equals(propertyName)) {
 				return getPropertyViaMethod("toString", source, environment);
 			}
 			return getPropertyViaField(source, propertyName);
