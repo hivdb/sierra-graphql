@@ -33,6 +33,22 @@ These environment variables change the limits:
 | `MAXIMUM_SEQUENCES_PER_PAYLOAD` | 120 | Sequences in one request |
 | `MAXIMUM_FIELDS_PER_QUERY` | 500 | Fields selected in one request |
 
+## Change the schema
+
+The schema is written in the GraphQL schema definition language, in
+[`src/main/resources/edu/stanford/hivdb/graphql`](src/main/resources/edu/stanford/hivdb/graphql).
+It is the same for all viruses, except:
+
+- `SchemaDefinition` adds the enums with the genes, strains, drugs, drug classes,
+  mutation types, subtypes and algorithms of the virus, and sets the default
+  value of every argument named `includeGenes` or `algorithm`.
+- `drug-resistance.graphqls` is left out for a virus without an algorithm.
+- A virus adds its own types and fields with a `VirusGraphQLExtension`.
+
+To add a field, add it to the `.graphqls` file. It gets its value from the Java
+property of the same name. If there is no such property, or the field has
+arguments, add a data fetcher to the `*Fetchers` class of its type.
+
 ## Tests
 
 The tests need JDK 25, Gradle 9 and checkouts of sierra-core and asi_interpreter

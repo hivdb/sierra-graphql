@@ -1,0 +1,276 @@
+"Unaligned sequence Input Type."
+input UnalignedSequenceInput {
+  "Name of the sequence."
+  header: String
+  "The sequence itself as a string."
+  sequence: String
+}
+
+type SequenceAnalysis {
+  "The original unaligned sequence."
+  inputSequence: UnalignedSequenceOutput
+  "Virus strain of this sequence."
+  strain: Strain
+  "True if the alignment result was based on the reverse complement of input sequence."
+  isReverseComplement: Boolean
+  "Available genes found in the sequence."
+  availableGenes: [Gene]
+  "Validation results for this sequence."
+  validationResults(
+    "Genes to be included in the results"
+    includeGenes: [EnumGene]
+  ): [ValidationResult]
+  "List of aligned sequence distinguished by genes."
+  alignedGeneSequences(
+    "Genes to be included in the results"
+    includeGenes: [EnumGene]
+  ): [AlignedGeneSequence]
+  "List of virus groups or subtypes, or species. Sorted by the similarity from most to least."
+  subtypesV2(
+    "Fetch only the first nth closest subtypes. Default to 2."
+    first: Int = 2
+  ): [HIVBoundSubtype]
+  "The best matching subtype."
+  bestMatchingSubtype: HIVBoundSubtype
+  "List of virus groups or subtypes, or species. Sorted by the similarity from most to least."
+  genotypes(
+    "Fetch only the first nth closest genotypes. Default to 2."
+    first: Int = 2
+  ): [HIVBoundSubtype] @deprecated(reason: "Use field `subtypesV2` instead.")
+  "The best matching genotype."
+  bestMatchingGenotype: HIVBoundSubtype @deprecated(reason: "Use field `bestMatchingSubtype` instead.")
+  mixturePcnt: Float @deprecated(reason: "Use field `mixtureRate` * 100 instead.")
+  "Mixture rate of the sequence. Notes only RYMWKS are counted."
+  mixtureRate: Float
+  "All mutations found in the aligned sequence."
+  mutations(
+    "List of filter options for the mutation set."
+    filterOptions: [MutationSetFilterOption],
+    "Specify a gene/genes for filtering the mutation set."
+    includeGenes: [EnumGene],
+    "Specify a drug class for filtering the mutation set."
+    drugClass: DrugClassEnum,
+    "Specify a mutation type for filtering the mutation set."
+    mutationType: MutationType,
+    "List of possible mutation strings that should be included in this query if presented. Gene need to be prepend if the gene is not able to be inferred from the context."
+    customList: [String]
+  ): [Mutation]
+  "Number of mutations without counting unsequenced regions and multiple continuous deletions"
+  mutationCount: Int
+  "Number of unusual mutations without counting unsequenced regions and multiple continuous deletions"
+  unusualMutationCount: Int
+  "Number of insertions"
+  insertionCount: Int
+  "Number of deletions"
+  deletionCount: Int
+  "Number of positions with stop codons without counting unsequenced regions and multiple continuous deletions"
+  stopCodonCount: Int
+  "Number of ambiguous positions without counting unsequenced regions and multiple continuous deletions"
+  ambiguousMutationCount: Int
+  "Number of APOBEC mutations without counting unsequenced regions and multiple continuous deletions"
+  apobecMutationCount: Int
+  "Number of APOBEC DRMs without counting unsequenced regions and multiple continuous deletions"
+  apobecDRMCount: Int
+  "Number of frame shifts"
+  frameShiftCount: Int
+  "List of all frame shifts"
+  frameShifts(
+    "Genes to be included in the results"
+    includeGenes: [EnumGene]
+  ): [FrameShift]
+  "List of mutation prevalence results."
+  mutationPrevalences(
+    "Genes to be included in the results"
+    includeGenes: [EnumGene]
+  ): [BoundMutationPrevalence]
+  "List of virus groups or subtypes, or species. Sorted by the similarity from most to least."
+  subtypes(
+    "Fetch only the first nth closest subtypes. Default to 2."
+    first: Int = 2
+  ): [BoundSubtype] @deprecated(reason: "Use field `subtypesV2` instead.")
+  "Formatted text for best matching subtype."
+  subtypeText: String @deprecated(reason: "Use field `bestMatchingSubtype { display }` instead.")
+}
+
+"Unaligned sequence."
+type UnalignedSequenceOutput {
+  "Name of the sequence."
+  header: String
+  "The sequence itself as a string."
+  sequence: String
+  "Hex MD5 value of the sequence."
+  MD5: String
+  "Hex SHA512 value of the sequence."
+  SHA512: String
+}
+
+type AlignedGeneSequence {
+  "Sequence gene and the reference sequence."
+  gene: Gene
+  "The first aligned position (start from 1) in protein relative to the reference sequence."
+  firstAA: Int
+  "The last aligned position (start from 1) in protein relative to the reference sequence."
+  lastAA: Int
+  "The first aligned position (start from 1) in DNA relative to the input sequence."
+  firstNA: Int
+  "The last aligned position (start from 1) in DNA relative to the input sequence."
+  lastNA: Int
+  "The match percentage of input sequence aligned to the reference sequence."
+  matchPcnt: Float
+  "The amino acid size of this sequence without unsequenced region (Ns)."
+  size: Int
+  "Formatted pairwise output of the aligned sequence."
+  prettyPairwise: PrettyPairwise
+  "Aligned DNA sequence without insertions and insertion gaps."
+  alignedNAs: String
+  "Aligned protein sequence without insertions and insertion gaps. Mixtures are represented as \"X\"."
+  alignedAAs: String
+  "adjusted aligned DNA sequence without insertions and insertion gaps."
+  adjustedAlignedNAs(
+    "Sequences alignment target strain."
+    targetStrain: String
+  ): String
+  "adjusted aligned protein sequence without insertions and insertion gaps. Mixtures are represented as \"X\"."
+  adjustedAlignedAAs(
+    "Sequences alignment target strain."
+    targetStrain: String
+  ): String
+  "All mutations found in the aligned sequence."
+  mutations(
+    "List of filter options for the mutation set."
+    filterOptions: [MutationSetFilterOption],
+    "Specify a drug class for filtering the mutation set."
+    drugClass: DrugClassEnum,
+    "Specify a mutation type for filtering the mutation set."
+    mutationType: MutationType,
+    "List of possible mutation strings that should be included in this query if presented. Gene need to be prepend if the gene is not able to be inferred from the context."
+    customList: [String]
+  ): [Mutation]
+  "Number of mutations without counting unsequenced regions and multiple continuous deletions"
+  mutationCount: Int
+  "Number of unusual mutations without counting unsequenced regions and multiple continuous deletions"
+  unusualMutationCount: Int
+  "Number of insertions"
+  insertionCount: Int
+  "Number of deletions"
+  deletionCount: Int
+  "Number of positions with stop codons without counting unsequenced regions and multiple continuous deletions"
+  stopCodonCount: Int
+  "Number of ambiguous positions without counting unsequenced regions and multiple continuous deletions"
+  ambiguousMutationCount: Int
+  "Number of APOBEC mutations without counting unsequenced regions and multiple continuous deletions"
+  apobecMutationCount: Int
+  "Number of APOBEC DRMs without counting unsequenced regions and multiple continuous deletions"
+  apobecDRMCount: Int
+  "All frame shifts found in this aligned gene sequence."
+  frameShifts: [FrameShift]
+  "The unsequenced regions of this aligned gene sequence."
+  unsequencedRegions: UnsequencedRegions
+}
+
+"Formatted pairwise result of the aligned sequence."
+type PrettyPairwise {
+  "Formmated numeric position line."
+  positionLine: [String]
+  "Formmated reference protein sequence line."
+  refAALine: [String]
+  "Formmated aligned DNA sequence line."
+  alignedNAsLine: [String]
+  "Formmated amino acid mutation line."
+  mutationLine: [String]
+}
+
+"Frame shift (NAs length < 3) found in aligned sequence."
+type FrameShift {
+  "Gene the frame shift belongs to."
+  gene: Gene
+  "Position of the frame shift."
+  position: Int
+  "The frame shift is an insertion or not."
+  isInsertion: Boolean
+  "The frame shift is a deletion or not."
+  isDeletion: Boolean
+  "DNA size of the frame shift."
+  size: Int
+  "Nucleic acid(s) of the frame shift."
+  NAs: String
+  "Formatted readable text of this frame shift."
+  text: String
+}
+
+"A set of unsequenced regions"
+type UnsequencedRegions {
+  "The object contains regions for this gene."
+  gene: Gene
+  "The individual unsequenced regions."
+  regions: [UnsequencedRegion]
+  "Total size of all unsequenced regions."
+  size: Long
+}
+
+"An unsequenced region"
+type UnsequencedRegion {
+  "Where the unsequenced region started"
+  posStart: Long
+  "Where the unsequenced region ended"
+  posEnd: Long
+  "Amino acid size of the unsequenced region"
+  size: Long
+}
+
+type HIVBoundSubtype {
+  "The display subtype(s) with the distance percent."
+  display: String
+  "The display subtype(s) without the distance percent."
+  displayWithoutDistance: String
+  "The original subtype found by comparison. The value of this field is UNPROCESSED. You probably want to use field `display` for the final result."
+  subtype: HIVSubtype
+  genotype: HIVSubtype @deprecated(reason: "Use field `subtype` instead.")
+  "There are several rules applied for subtype displaying. This field lists subtypes that were used in constructing the final result in `display` and `displayWithoutDistance`."
+  displaySubtypes: [HIVSubtype]
+  displayGenotypes: [HIVSubtype] @deprecated(reason: "Use field `displaySubtypes` instead.")
+  "The first compared/matched NA position in HXB2."
+  firstNA: Int
+  "The last compared/matched NA position in HXB2."
+  lastNA: Int
+  "The distance between bound sequence and coressponding reference. Noted that 0 <= distance <= 1."
+  distance: Float
+  "The distance between bound sequence and coressponding reference. Noted that 0% <= distancePcnt <= 100%."
+  distancePcnt: String
+  "Accession number of the reference being compared."
+  referenceAccession: String
+  "Country where this reference sequence was collected."
+  referenceCountry: String
+  "Year this reference sequence was collected."
+  referenceYear: Int
+  "A full list of HXB2 positions that present with discordance."
+  discordanceList: [Int]
+}
+
+type HIVSubtype {
+  "Short name of current species, group, or subtype. Also used for indexing internally."
+  indexName: String
+  "Full name of current species, group, or subtype."
+  displayName: String
+  "Classification level of the subtype."
+  classificationLevel: HIVClassificationLevel
+}
+
+"Classification level of genotypes: species, group or subtype."
+enum HIVClassificationLevel {
+  SPECIES
+  GROUP
+  SUBTYPE
+  CRF
+  SUBSUBTYPE
+}
+
+"Subtype of certain sequence."
+type BoundSubtype {
+  "Name of the subtype."
+  name: Subtype
+  "The distance percentage compares to the subtype of given sequence. 0.0 means completely the same."
+  distancePcnt: Float
+  "String of shown subtype and distance percentage. The shown subtype can be in the form of unknown subtype of recombination like \"B + C\"."
+  display: String
+}

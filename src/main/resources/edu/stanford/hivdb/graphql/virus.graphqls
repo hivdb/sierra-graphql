@@ -1,0 +1,111 @@
+"Virus strain."
+type Strain {
+  "Short name of this strain."
+  name: String
+  "Full name of this strain."
+  display: String
+}
+
+"Virus genes"
+type Gene {
+  "Name of the gene (with strain name)."
+  nameWithStrain: String
+  "Name of the gene (without strain name)."
+  name: EnumGene
+  "Virus strain referred by this gene."
+  strain: Strain
+  "Reference sequence of this gene."
+  refSequence: String
+  reference: String @deprecated(reason: "Use field `refSequence` instead.")
+  consensus: String @deprecated(reason: "Use field `refSequence` instead.")
+  length: Int @deprecated(reason: "Use `AASize` instead.")
+  "AA length of current gene."
+  AASize: Int
+  "NA length of current gene."
+  NASize: Int
+  "Supported drug classes of current gene."
+  drugClasses: [DrugClass]
+  "Supported mutation types of current gene."
+  mutationTypes: [MutationType]
+}
+
+"Antiviral drug class."
+type DrugClass {
+  "Name of the drug class."
+  name: DrugClassEnum
+  "Full name of the drug class."
+  fullName: String
+  "Drugs of this drug class."
+  drugs: [Drug]
+  "Gene the drug class belongs to."
+  gene: Gene
+  "All drug resistance mutations (DRMs) of this drug class."
+  drugResistMutations(
+    "List of filter options for the mutation set."
+    filterOptions: [MutationSetFilterOption],
+    "Specify a drug class for filtering the mutation set."
+    drugClass: DrugClassEnum,
+    "Specify a mutation type for filtering the mutation set."
+    mutationType: MutationType,
+    "List of possible mutation strings that should be included in this query if presented. Gene need to be prepend if the gene is not able to be inferred from the context."
+    customList: [String]
+  ): [Mutation]
+  "All surveillance drug resistance mutations (SDRMs) of this drug class."
+  surveilDrugResistMutations(
+    "List of filter options for the mutation set."
+    filterOptions: [MutationSetFilterOption],
+    "Specify a drug class for filtering the mutation set."
+    drugClass: DrugClassEnum,
+    "Specify a mutation type for filtering the mutation set."
+    mutationType: MutationType,
+    "List of possible mutation strings that should be included in this query if presented. Gene need to be prepend if the gene is not able to be inferred from the context."
+    customList: [String]
+  ): [Mutation]
+  "All treatment selected mutations (TSMs) of this drug class."
+  rxSelectedMutations(
+    "List of filter options for the mutation set."
+    filterOptions: [MutationSetFilterOption],
+    "Specify a drug class for filtering the mutation set."
+    drugClass: DrugClassEnum,
+    "Specify a mutation type for filtering the mutation set."
+    mutationType: MutationType,
+    "List of possible mutation strings that should be included in this query if presented. Gene need to be prepend if the gene is not able to be inferred from the context."
+    customList: [String]
+  ): [Mutation]
+  "Supported mutation types of current gene."
+  mutationTypes: [MutationType]
+  "Indicate if any mutation is classified as Drug Resistance Mutation (DRM) for this drug class."
+  hasDrugResistMutations: Boolean
+  "Indicate if any mutation is classified as Surveillance Drug Resistance Mutation (SDRM) for this drug class."
+  hasSurveilDrugResistMutations: Boolean
+  "Indicate if any mutation is classified as Treatment Selected Mutation (TSM) for this drug class."
+  hasRxSelectedMutations: Boolean
+}
+
+"Antiviral drug."
+type Drug {
+  "Name of the drug."
+  name: DrugEnum
+  "Display abbreviation of the drug."
+  displayAbbr: String
+  "Full name of the drug."
+  fullName: String
+  "Drug class the drug belongs to."
+  drugClass: DrugClass
+}
+
+"A drug resistance algorithm."
+type DrugResistanceAlgorithm {
+  "get key name of this algorithm."
+  text: String
+  "algorithm family and version for display."
+  display: String
+  "algorithm family."
+  family: String
+  "algorithm version."
+  version: String
+  "algorithm target strain."
+  strain: Strain
+  "Publish date of this version."
+  publishDate: String
+}

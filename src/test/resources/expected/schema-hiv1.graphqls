@@ -1411,10 +1411,10 @@ enum ValidationLevel {
   WARNING
 }
 
-"A UTF-16 code unit; a character on Unicode's BMP"
+"Built-in Char as Character"
 scalar Char
 
-"A 64-bit signed integer"
+"Long type"
 scalar Long
 
 input CustomASIAlgorithm {
@@ -1460,7 +1460,7 @@ input SequenceReadsInput {
   "Strain of this sequence."
   strain: StrainEnum
   "Optional consensus information of untranslated regions to be added in assembled consensus sequence."
-  untranslatedRegions: [UntranslatedRegionInput] = null
+  untranslatedRegions: [UntranslatedRegionInput]
 }
 
 "Unaligned sequence Input Type."

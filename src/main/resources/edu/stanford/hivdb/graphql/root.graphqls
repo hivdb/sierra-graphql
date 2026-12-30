@@ -1,0 +1,101 @@
+# The Java code adds what depends on the virus: the enums EnumGene, StrainEnum,
+# Subtype, MutationType, DrugClassEnum, DrugEnum and ASIAlgorithm, and the
+# default values of the arguments `includeGenes` and `algorithm`.
+
+schema {
+  query: Root
+}
+
+type Root {
+  "Current HIVDB algorithm version."
+  currentVersion: DrugResistanceAlgorithm
+  "Current Sierra program version."
+  currentProgramVersion: SierraVersion
+  "Analyze sequences and output results."
+  sequenceAnalysis(
+    "Sequences to be analyzed."
+    sequences: [UnalignedSequenceInput]
+  ): [SequenceAnalysis]
+  "Analyze sequence reads and output results."
+  sequenceReadsAnalysis(
+    "Sequence reads to be analyzed."
+    sequenceReads: [SequenceReadsInput]
+  ): [SequenceReadsAnalysis]
+  "Analyze a list of mutations belong to a single sequence and output result."
+  mutationsAnalysis(
+    "Mutations to be analyzed."
+    mutations: [String]
+  ): MutationsAnalysis
+  """
+  Analyze mutation patterns (multiple lists of mutations) and output result.
+  The output list will be in the same order as the input list.
+  """
+  patternAnalysis(
+    "Lists of mutations to be analyzed."
+    patterns: [[String]],
+    "Optional name for each mutation set. Length must be same to patterns."
+    patternNames: [String]
+  ): [MutationsAnalysis]
+  "List all supported genes."
+  genes(
+    "Genes to be requested."
+    names: [EnumGene]
+  ): [Gene]
+  "List all supported virus subtypes by mutation prevalence."
+  mutationPrevalenceSubtypes: [MutationPrevalenceSubtype]
+  "Same as Root. Keep for compatible reason."
+  viewer: Viewer @deprecated(reason: "Use `Root` directly.")
+}
+
+type Viewer {
+  "Current HIVDB algorithm version."
+  currentVersion: DrugResistanceAlgorithm
+  "Current Sierra program version."
+  currentProgramVersion: SierraVersion
+  "Analyze sequences and output results."
+  sequenceAnalysis(
+    "Sequences to be analyzed."
+    sequences: [UnalignedSequenceInput]
+  ): [SequenceAnalysis]
+  "Analyze sequence reads and output results."
+  sequenceReadsAnalysis(
+    "Sequence reads to be analyzed."
+    sequenceReads: [SequenceReadsInput]
+  ): [SequenceReadsAnalysis]
+  "Analyze a list of mutations belong to a single sequence and output result."
+  mutationsAnalysis(
+    "Mutations to be analyzed."
+    mutations: [String]
+  ): MutationsAnalysis
+  """
+  Analyze mutation patterns (multiple lists of mutations) and output result.
+  The output list will be in the same order as the input list.
+  """
+  patternAnalysis(
+    "Lists of mutations to be analyzed."
+    patterns: [[String]],
+    "Optional name for each mutation set. Length must be same to patterns."
+    patternNames: [String]
+  ): [MutationsAnalysis]
+  "List all supported genes."
+  genes(
+    "Genes to be requested."
+    names: [EnumGene]
+  ): [Gene]
+  "List all supported virus subtypes by mutation prevalence."
+  mutationPrevalenceSubtypes: [MutationPrevalenceSubtype]
+}
+
+"Version of Sierra."
+type SierraVersion {
+  "Version text."
+  text: String
+  "Publish date of this version."
+  publishDate: String
+}
+
+"A UTF-16 code unit; a character on Unicode's BMP"
+scalar Char
+
+"A 64-bit signed integer"
+scalar Long

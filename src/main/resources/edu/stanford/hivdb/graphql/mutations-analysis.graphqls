@@ -1,0 +1,54 @@
+type MutationsAnalysis {
+  "Optional name provided by client to identify this mutation list."
+  name: String
+  "Validation results for the mutation list."
+  validationResults(
+    "Genes to be included in the results"
+    includeGenes: [EnumGene]
+  ): [ValidationResult]
+  "Mutations groupped by gene."
+  allGeneMutations(
+    "Genes to be included in the results"
+    includeGenes: [EnumGene]
+  ): [GeneMutations]
+  "List of mutation prevalence results."
+  mutationPrevalences(
+    "Genes to be included in the results"
+    includeGenes: [EnumGene]
+  ): [BoundMutationPrevalence]
+}
+
+type GeneMutations {
+  "Gene of the mutation set."
+  gene: Gene
+  "All mutations of this gene."
+  mutations(
+    "List of filter options for the mutation set."
+    filterOptions: [MutationSetFilterOption],
+    "Specify a gene/genes for filtering the mutation set."
+    includeGenes: [EnumGene],
+    "Specify a drug class for filtering the mutation set."
+    drugClass: DrugClassEnum,
+    "Specify a mutation type for filtering the mutation set."
+    mutationType: MutationType,
+    "List of possible mutation strings that should be included in this query if presented. Gene need to be prepend if the gene is not able to be inferred from the context."
+    customList: [String]
+  ): [Mutation]
+}
+
+"Validation result for sequence or mutation list."
+type ValidationResult {
+  "The level of this validation result."
+  level: ValidationLevel
+  "Description of this validation result."
+  message: String
+}
+
+"Level for validation result."
+enum ValidationLevel {
+  OK
+  NOTE
+  WARNING
+  SEVERE_WARNING
+  CRITICAL
+}
