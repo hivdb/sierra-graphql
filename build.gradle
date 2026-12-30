@@ -26,4 +26,35 @@ dependencies {
     implementation 'com.google.code.gson:gson:2.15.0'
     implementation 'jakarta.ws.rs:jakarta.ws.rs-api:3.1.0'
     implementation project(':sierra-core')
+    testImplementation 'junit:junit:4.13.2'
+    testRuntimeOnly 'org.glassfish.jersey.core:jersey-common:3.1.12'
+    testImplementation testFixtures(project(':sierra-core'))
 }
+
+test {
+    maxHeapSize = '1G'
+    // replays recorded output, see the comments in the script
+    def postalign = project(':sierra-core').file('src/testFixtures/postalign/replay.sh')
+    environment 'POSTALIGN_PROGRAM', postalign
+    inputs.file postalign
+}
+
+jacocoTestReport {
+    reports {
+        xml.required = true
+        html.required = true
+    }
+}
+
+jacocoTestCoverageVerification {
+    violationRules {
+        rule {
+            limit {
+                counter = 'LINE'
+                minimum = 0.90
+            }
+        }
+    }
+}
+
+check.dependsOn jacocoTestReport, jacocoTestCoverageVerification
