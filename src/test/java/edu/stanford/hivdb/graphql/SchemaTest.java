@@ -21,6 +21,8 @@ package edu.stanford.hivdb.graphql;
 
 import static edu.stanford.hivdb.graphql.Queries.*;
 
+import static org.junit.Assert.assertEquals;
+
 import java.io.IOException;
 import java.util.List;
 
@@ -78,6 +80,12 @@ public class SchemaTest {
 	@Test
 	public void testAllFieldsOfVersions() throws IOException {
 		snapshot.assertVersions("versions.json");
+	}
+
+	@Test
+	public void testRoundDecimals() {
+		assertEquals("[5.0, 5.0, 20.0]", ApiSnapshot.roundDecimals("[4.999999999999999, 5.0, 20.000000000000004]"));
+		assertEquals("3.20821302534E-4, 7", ApiSnapshot.roundDecimals("3.208213025344883E-4, 7"));
 	}
 
 }
