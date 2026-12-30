@@ -66,4 +66,7 @@ This fails when the tests cover less than 90% of the lines. The report is in
 - `src/test/resources/expected` has the schema and answers with all fields.
   After an intended change, run the tests once with `UPDATE_EXPECTED=1` and
   check the difference before the commit.
+- `ApiSnapshot` in `src/testFixtures` makes these files. A service can use it for
+  its own virus: add `testImplementation testFixtures(project(':sierra-graphql'))`
+  and `graphql-java`, and see `SchemaTest` for an example.
 - `src/test/resources/graphqlQueries` has the queries of the known clients.

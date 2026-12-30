@@ -1,68 +1,70 @@
 {
-  "currentVersion": {
-    "text": "HIVDB_10.2",
-    "display": "HIVDB 10.2",
-    "family": "HIVDB",
-    "version": "10.2",
-    "strain": null,
-    "publishDate": "2026-04-26"
-  },
-  "currentProgramVersion": {
-    "text": "1.2.3",
-    "publishDate": "2026-01-02"
-  },
-  "mutationPrevalenceSubtypes": [
-    {
-      "name": "A",
-      "stats": [
-        {
-          "gene": {
-            "name": "PR"
-          },
-          "totalNaive": 9892,
-          "totalTreated": 1699
-        },
-        {
-          "gene": {
-            "name": "RT"
-          },
-          "totalNaive": 9006,
-          "totalTreated": 9407
-        },
-        {
-          "gene": {
-            "name": "IN"
-          },
-          "totalNaive": 2363,
-          "totalTreated": 98
-        }
-      ]
+  "data": {
+    "currentVersion": {
+      "text": "HIVDB_10.2",
+      "display": "HIVDB 10.2",
+      "family": "HIVDB",
+      "version": "10.2",
+      "strain": null,
+      "publishDate": "2026-04-26"
     },
-    {
-      "name": "B",
-      "stats": [
-        {
-          "gene": {
-            "name": "PR"
+    "currentProgramVersion": {
+      "text": "1.2.3",
+      "publishDate": "2026-01-02"
+    },
+    "mutationPrevalenceSubtypes": [
+      {
+        "name": "A",
+        "stats": [
+          {
+            "gene": {
+              "name": "PR"
+            },
+            "totalNaive": 9892,
+            "totalTreated": 1699
           },
-          "totalNaive": 60879,
-          "totalTreated": 22780
-        },
-        {
-          "gene": {
-            "name": "RT"
+          {
+            "gene": {
+              "name": "RT"
+            },
+            "totalNaive": 9006,
+            "totalTreated": 9407
           },
-          "totalNaive": 55485,
-          "totalTreated": 48591
-        },
-        {
-          "gene": {
-            "name": "IN"
+          {
+            "gene": {
+              "name": "IN"
+            },
+            "totalNaive": 2363,
+            "totalTreated": 98
+          }
+        ]
+      },
+      {
+        "name": "B",
+        "stats": [
+          {
+            "gene": {
+              "name": "PR"
+            },
+            "totalNaive": 60879,
+            "totalTreated": 22780
           },
-          "totalNaive": 12755,
-          "totalTreated": 2075
-        }
-      ]
-    }
-  ]
+          {
+            "gene": {
+              "name": "RT"
+            },
+            "totalNaive": 55485,
+            "totalTreated": 48591
+          },
+          {
+            "gene": {
+              "name": "IN"
+            },
+            "totalNaive": 12755,
+            "totalTreated": 2075
+          }
+        ]
+      }
+    ]
+  }
 }
