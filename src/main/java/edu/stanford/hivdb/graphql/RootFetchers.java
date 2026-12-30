@@ -28,6 +28,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Properties;
+import java.util.concurrent.atomic.AtomicInteger;
 
 import edu.stanford.hivdb.graphql.Exceptions.NumSequencesLimitExceededException;
 import edu.stanford.hivdb.graphql.Exceptions.SequenceSizeLimitExceededException;
@@ -44,6 +45,7 @@ import graphql.schema.idl.RuntimeWiring;
 class RootFetchers {
 
 	private static final int MAXIMUM_SEQUENCE_SIZE = 100000;
+	private static final String NUM_SEQUENCES_KEY = RootFetchers.class.getName() + ".numSequences";
 
 	private RootFetchers() {}
 
@@ -82,10 +84,11 @@ class RootFetchers {
 		T virus, DataFetchingEnvironment env, int maximumSequences
 	) {
 		List<Map<String, String>> inputs = env.getArgument("sequences");
-		if (inputs.size() > maximumSequences) {
+		int numSequences = countSequences(env, inputs.size());
+		if (numSequences > maximumSequences) {
 			throw new NumSequencesLimitExceededException(String.format(
 				"Too many sequences submitted in one request. (%d > %d)",
-				inputs.size(), maximumSequences));
+				numSequences, maximumSequences));
 		}
 		List<Sequence> sequences = inputs.stream()
 			.filter(input -> input != null && input.get("header") != null && input.get("sequence") != null)
@@ -99,6 +102,16 @@ class RootFetchers {
 			}
 		}
 		return Aligner.getInstance(virus).parallelAlign(sequences);
+	}
+
+	/**
+	 * Adds the sequences of this field to those of the other `sequenceAnalysis`
+	 * fields in the same request, so that aliases don't multiply the limit.
+	 */
+	private static int countSequences(DataFetchingEnvironment env, int numSequences) {
+		AtomicInteger total = env.getGraphQlContext()
+			.computeIfAbsent(NUM_SEQUENCES_KEY, key -> new AtomicInteger());
+		return total.addAndGet(numSequences);
 	}
 
 	private static <T extends Virus<T>> List<SequenceReads<T>> getSequenceReads(DataFetchingEnvironment env) {

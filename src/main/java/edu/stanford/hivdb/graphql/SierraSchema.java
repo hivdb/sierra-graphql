@@ -43,7 +43,7 @@ public class SierraSchema {
 
 	private static final int MAXIMUM_SEQUENCES_PER_PAYLOAD = getEnv("MAXIMUM_SEQUENCES_PER_PAYLOAD", 120);
 	private static final int MAXIMUM_FIELDS_PER_QUERY = getEnv("MAXIMUM_FIELDS_PER_QUERY", 500);
-	private static final int MAXIMUM_ANALYSES_PER_QUERY = getEnv("MAXIMUM_ANALYSES_PER_QUERY", 5);
+	private static final int MAXIMUM_ANALYSES_PER_QUERY = getEnv("MAXIMUM_ANALYSES_PER_QUERY", 20);
 	private static final int MAXIMUM_QUERY_CHARACTERS = 10 * 1024 * 1024;
 	private static final int MAXIMUM_QUERY_TOKENS = 100000;
 
