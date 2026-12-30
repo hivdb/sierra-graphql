@@ -149,13 +149,13 @@ public class QueryLimitTest {
 
 	@Test
 	public void testTooManyAnalysesRejected() {
-		String message = "Too many analyses in one request (limit: 20)";
-		assertAllowed("{ " + repeatAnalysis(20) + "}");
-		assertRejected(message, "{ " + repeatAnalysis(21) + "}");
-		assertAllowed("{ viewer { " + repeatAnalysis(20) + "} }");
-		assertRejected(message, "{ viewer { " + repeatAnalysis(21) + "} }");
-		assertRejected(message, "{ " + repeatAnalysis(11) + "v1: viewer { " + repeatAnalysis(11) + "} }");
-		assertRejected(message, "{ v1: viewer { " + repeatAnalysis(11) + "} v2: viewer { " + repeatAnalysis(11) + "} }");
+		String message = "Too many analyses in one request (limit: 5)";
+		assertAllowed("{ " + repeatAnalysis(5) + "}");
+		assertRejected(message, "{ " + repeatAnalysis(6) + "}");
+		assertAllowed("{ viewer { " + repeatAnalysis(5) + "} }");
+		assertRejected(message, "{ viewer { " + repeatAnalysis(6) + "} }");
+		assertRejected(message, "{ " + repeatAnalysis(3) + "v1: viewer { " + repeatAnalysis(3) + "} }");
+		assertRejected(message, "{ v1: viewer { " + repeatAnalysis(3) + "} v2: viewer { " + repeatAnalysis(3) + "} }");
 	}
 
 	@Test
@@ -164,22 +164,22 @@ public class QueryLimitTest {
 			"sequenceAnalysis(sequences: []) { __typename } " +
 			"sequenceReadsAnalysis(sequenceReads: []) { __typename } " +
 			"patternAnalysis(patterns: []) { __typename } ";
-		assertAllowed("{ " + analyses + repeatAnalysis(17) + "}");
-		assertRejected("Too many analyses", "{ " + analyses + repeatAnalysis(18) + "}");
+		assertAllowed("{ " + analyses + repeatAnalysis(2) + "}");
+		assertRejected("Too many analyses", "{ " + analyses + repeatAnalysis(3) + "}");
 	}
 
 	@Test
 	public void testTooManyAnalysesInFragmentsRejected() {
 		assertRejected(
 			"Too many analyses",
-			"{ ... { " + repeatAnalysis(11) + "} viewer { ...F } } " +
-			"fragment F on Viewer { " + repeatAnalysis(11) + "}");
+			"{ ... { " + repeatAnalysis(3) + "} viewer { ...F } } " +
+			"fragment F on Viewer { " + repeatAnalysis(3) + "}");
 	}
 
 	@Test
 	public void testOtherOperationsNotCounted() {
 		ExecutionResult result = GRAPHQL.execute(ExecutionInput.newExecutionInput()
-			.query("query A { " + repeatAnalysis(20) + "} query B { " + repeatAnalysis(20) + "}")
+			.query("query A { " + repeatAnalysis(5) + "} query B { " + repeatAnalysis(5) + "}")
 			.operationName("A")
 			.build());
 		assertTrue(result.getErrors().toString(), result.getErrors().isEmpty());

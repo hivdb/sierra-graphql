@@ -32,7 +32,7 @@ These environment variables change the limits:
 |---|---|---|
 | `MAXIMUM_SEQUENCES_PER_PAYLOAD` | 120 | Sequences in one request, in all its `sequenceAnalysis` fields together |
 | `MAXIMUM_FIELDS_PER_QUERY` | 500 | Fields selected in one request |
-| `MAXIMUM_ANALYSES_PER_QUERY` | 20 | Analyses, such as `sequenceAnalysis`, in one request |
+| `MAXIMUM_ANALYSES_PER_QUERY` | 5 | Analyses, such as `sequenceAnalysis`, in one request |
 
 ## Change the schema
 
