@@ -23,6 +23,7 @@ import java.util.Map;
 
 import edu.stanford.hivdb.viruses.Virus;
 import graphql.GraphQL;
+import graphql.execution.instrumentation.ChainedInstrumentation;
 import graphql.parser.ParserOptions;
 import graphql.scalars.ExtendedScalars;
 import graphql.schema.DataFetcher;
@@ -44,6 +45,9 @@ public class SierraSchema {
 	private static final int MAXIMUM_SEQUENCES_PER_PAYLOAD = getEnv("MAXIMUM_SEQUENCES_PER_PAYLOAD", 120);
 	private static final int MAXIMUM_FIELDS_PER_QUERY = getEnv("MAXIMUM_FIELDS_PER_QUERY", 500);
 	private static final int MAXIMUM_ANALYSES_PER_QUERY = getEnv("MAXIMUM_ANALYSES_PER_QUERY", 5);
+	private static final int MAXIMUM_RESPONSE_BASE_SIZE = getEnv("MAXIMUM_RESPONSE_BASE_SIZE", 300000);
+	private static final int MAXIMUM_RESPONSE_SIZE_PER_ANALYSIS = getEnv("MAXIMUM_RESPONSE_SIZE_PER_ANALYSIS", 750000);
+	private static final int MAXIMUM_RESPONSE_SIZE_PER_REQUEST_CHARACTER = getEnv("MAXIMUM_RESPONSE_SIZE_PER_REQUEST_CHARACTER", 50);
 	private static final int MAXIMUM_QUERY_CHARACTERS = 10 * 1024 * 1024;
 	private static final int MAXIMUM_QUERY_TOKENS = 100000;
 
@@ -111,7 +115,13 @@ public class SierraSchema {
 	 */
 	public static <T extends Virus<T>> GraphQL makeGraphQL(T virus) {
 		return GraphQL.newGraphQL(makeSchema(virus))
-			.instrumentation(new QueryLimitInstrumentation(MAXIMUM_FIELDS_PER_QUERY, MAXIMUM_ANALYSES_PER_QUERY))
+			.instrumentation(new ChainedInstrumentation(
+				new QueryLimitInstrumentation(MAXIMUM_FIELDS_PER_QUERY, MAXIMUM_ANALYSES_PER_QUERY),
+				new ResponseLimitInstrumentation(
+					MAXIMUM_RESPONSE_BASE_SIZE,
+					MAXIMUM_RESPONSE_SIZE_PER_ANALYSIS,
+					MAXIMUM_SEQUENCES_PER_PAYLOAD,
+					MAXIMUM_RESPONSE_SIZE_PER_REQUEST_CHARACTER)))
 			.build();
 	}
 
