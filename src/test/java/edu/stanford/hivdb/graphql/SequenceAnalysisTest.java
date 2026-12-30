@@ -20,6 +20,7 @@ package edu.stanford.hivdb.graphql;
 
 import static edu.stanford.hivdb.graphql.Queries.*;
 import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertNull;
 import static org.junit.Assert.assertTrue;
 
 import java.util.Arrays;
@@ -31,6 +32,7 @@ import org.junit.Test;
 
 import edu.stanford.hivdb.testutils.SampleSequence;
 import edu.stanford.hivdb.testutils.TestUtils;
+import graphql.ExecutionResult;
 
 public class SequenceAnalysisTest {
 
@@ -178,6 +180,27 @@ public class SequenceAnalysisTest {
 			Map.of("sequences", List.of(Map.of("header", "test", "sequence", SEQUENCE)), "xml", xml));
 		List<Object> algorithms = all(at(result, 0, "algorithmComparison", 0, "drugScores"), "algorithm");
 		assertEquals(List.of("mine"), algorithms.stream().distinct().toList());
+	}
+
+	@Test
+	public void testInvalidCustomAlgorithm() throws Exception {
+		String xml = TestUtils.readTestResourceToString("testvirus/hiv1/algorithms/HIVDB_9.8.xml")
+			.replace("SCORE FROM (", "SCORE FORM (");
+		ExecutionResult result = execute(
+			"query ($sequences: [UnalignedSequenceInput], $xml: String) { sequenceAnalysis(sequences: $sequences) { " +
+			"inputSequence { header } algorithmComparison(customAlgorithms: [{name: \"mine\", xml: $xml}]) { drugScores { algorithm } } } }",
+			Map.of("sequences", List.of(Map.of("header", "test", "sequence", SEQUENCE)), "xml", xml));
+		// the other fields still have their values
+		Object sequence = at(result.getData(), "sequenceAnalysis", 0);
+		assertEquals("test", at(sequence, "inputSequence", "header"));
+		assertNull(at(sequence, "algorithmComparison"));
+		List<Map<String, Object>> errors = GraphQLErrorFormatter.format(result.getErrors());
+		assertEquals(1, errors.size());
+		String message = (String) errors.get(0).get("message");
+		assertTrue(message, message.startsWith(
+			"Exception while fetching data (/sequenceAnalysis[0]/algorithmComparison) : " +
+			"Invalid ASI XML of algorithm \"mine\": Invalid condition statement: "));
+		assertTrue(message, message.endsWith("expecting: 'FROM'"));
 	}
 
 	@Test
