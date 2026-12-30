@@ -1,0 +1,147 @@
+# Only part of the schema if the virus has a drug resistance algorithm
+
+extend type SequenceAnalysis {
+  "List of drug resistance results by genes."
+  drugResistance(
+    "One of the built-in ASI algorithms."
+    algorithm: ASIAlgorithm,
+    "Genes to be included in the results"
+    includeGenes: [EnumGene]
+  ): [DrugResistance]
+  "List of ASI comparison results."
+  algorithmComparison(
+    "One or more of the built-in ASI algorithms."
+    algorithms: [ASIAlgorithm],
+    "One or more of custom ASI algorithms."
+    customAlgorithms: [CustomASIAlgorithm]
+  ): [AlgorithmComparison]
+}
+
+extend type SequenceReadsAnalysis {
+  "List of drug resistance results by genes."
+  drugResistance(
+    "One of the built-in ASI algorithms."
+    algorithm: ASIAlgorithm,
+    "Genes to be included in the results"
+    includeGenes: [EnumGene]
+  ): [DrugResistance]
+  "List of ASI comparison results."
+  algorithmComparison(
+    "One or more of the built-in ASI algorithms."
+    algorithms: [ASIAlgorithm],
+    "One or more of custom ASI algorithms."
+    customAlgorithms: [CustomASIAlgorithm]
+  ): [AlgorithmComparison]
+}
+
+extend type MutationsAnalysis {
+  "List of drug resistance results by genes."
+  drugResistance(
+    "One of the built-in ASI algorithms."
+    algorithm: ASIAlgorithm,
+    "Genes to be included in the results"
+    includeGenes: [EnumGene]
+  ): [DrugResistance]
+  "List of ASI comparison results."
+  algorithmComparison(
+    "One or more of the built-in ASI algorithms."
+    algorithms: [ASIAlgorithm],
+    "One or more of custom ASI algorithms."
+    customAlgorithms: [CustomASIAlgorithm]
+  ): [AlgorithmComparison]
+}
+
+type DrugResistance {
+  version: DrugResistanceAlgorithm @deprecated(reason: "Use field `algorithm` instead.")
+  "Get used drug resistance algorithm."
+  algorithm: DrugResistanceAlgorithm
+  "Gene of the drug resistance report."
+  gene: Gene
+  "List of drug levels and scores."
+  drugScores(
+    "Specify drug class. Leave this argument empty will return all drugs."
+    drugClass: DrugClassEnum
+  ): [DrugScore]
+  mutationsByTypes: [MutationsByType]
+  commentsByTypes: [CommentsByType]
+}
+
+type DrugScore {
+  "The drug class."
+  drugClass: DrugClass
+  "The drug."
+  drug: Drug
+  "One of the three step resistance levels of the drug."
+  SIR: SIR
+  "Resistance score of the drug."
+  score: Float
+  "Resistance level (1 - 5) of the drug."
+  level: Int
+  "Readable resistance level of the drug."
+  text: String
+  "List of partial scores that contributed to this total score."
+  partialScores: [DrugPartialScore]
+}
+
+"Partial score by mutation."
+type DrugPartialScore {
+  "Score triggering mutations."
+  mutations: [Mutation]
+  "Score number."
+  score: Float
+}
+
+"Three steps of resistance level."
+enum SIR {
+  "Susceptible level."
+  S
+  "Intermediate level."
+  I
+  "Resistance level."
+  R
+  "Unknown level."
+  U
+}
+
+type MutationsByType {
+  "Drug class of these mutations."
+  drugClass: DrugClass
+  "Type of these mutations."
+  mutationType: MutationType
+  "Mutations belong to this type."
+  mutations: [Mutation]
+}
+
+type CommentsByType {
+  "Type of these comments."
+  mutationType: CommentType @deprecated(reason: "Use `commentType` instead.")
+  "Type of these comments."
+  commentType: CommentType
+  "Comments belong to this type."
+  comments: [BoundMutationComment]
+}
+
+type AlgorithmComparison {
+  drugClass: DrugClass
+  drugScores: [ComparableDrugScore]
+}
+
+type ComparableDrugScore {
+  "Drug of this score."
+  drug: Drug
+  "The name of algorithm which calculated this score."
+  algorithm: String
+  "One of the three step resistance levels of the drug."
+  SIR: SIR
+  "Readable resistance level defined by the algorithm for the drug."
+  interpretation: String
+  "Text explanation on how this level get calculated."
+  explanation: String
+}
+
+input CustomASIAlgorithm {
+  "Algorithm name."
+  name: String
+  "ASI XML data."
+  xml: String
+}

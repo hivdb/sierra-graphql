@@ -1,0 +1,237 @@
+type Mutation {
+  "Mutation gene."
+  gene: Gene
+  "Amino acid reference at this gene sequence position."
+  reference: String
+  consensus: String @deprecated(reason: "Use field `reference` instead.")
+  "Position of the mutation."
+  position: Int
+  "The mutated AA(s) with possibly inserted AA(s)."
+  displayAAs: String
+  "The mutated AA(s) with possibly inserted AA(s). Highly ambiguous mixture is not replaced to X."
+  AAs: String
+  "The unusual AA(s)."
+  unusualAAs: String
+  "A list of AAs."
+  displayAAChars: [String]
+  "A list of AAs. Highly ambiguous mixture is not replaced to X."
+  AAChars: [String]
+  "The mutated codon when the mutation is extracting from an aligned sequence."
+  triplet: String
+  "The inserted codon(s) when the mutation is extracting from an aligned sequence."
+  insertedNAs: String
+  "The mutation is an insertion or not."
+  isInsertion: Boolean
+  "The mutation is a deletion or not."
+  isDeletion: Boolean
+  "The mutation is an insertion/deletion, or not."
+  isIndel: Boolean
+  "The mutation is a highly ambiguous mutation or not."
+  isAmbiguous: Boolean
+  "The mutation is a signature APOBEC-mediated G-to-A hypermutation or not."
+  isApobecMutation: Boolean
+  "The mutation is a drug resistance mutation (DRM) might be caused by APOBEC-mediated G-to-A hypermutation or not."
+  isApobecDRM: Boolean
+  "If the mutation is from unsequenced region."
+  isUnsequenced: Boolean
+  "If the mutation is a drug resistance mutation (DRM) or not."
+  isDRM: Boolean
+  "If the mutation is a drug resistance mutation (DRM), which drug class it belongs to."
+  DRMDrugClass: DrugClass
+  "The mutation contains stop codon or not."
+  hasStop: Boolean
+  "The mutation is a low prevalence (unusual) mutation or not."
+  isUnusual: Boolean
+  "The mutation is a Surveillance Drug Resistance Mutation (SDRM) or not."
+  isSDRM: Boolean
+  "If the mutation is an SDRM, which drug class it belongs to."
+  SDRMDrugClass: DrugClass
+  "If the mutation is a TSM, which drug class it belongs to."
+  TSMDrugClass: DrugClass
+  "Ordered list of mutation type(s). List size can be larger than 1 when the mutation is a mixture."
+  types: [MutationType]
+  "Primary type of the mutation."
+  primaryType: MutationType
+  "Mutation comments."
+  comments: [BoundMutationComment]
+  "Formatted text of the mutation (without gene)."
+  text: String
+  "Formatted short text of the mutation (without gene)."
+  shortText: String
+  "Total reads at this position (only available for SequenceReadsAnalysis)"
+  totalReads: Long
+  "A list of read count / prevalence for each amino acid of this mutation."
+  allAAReads: [AAReads]
+}
+
+type AAReads {
+  "A single amino acid."
+  aminoAcid: Char
+  "Percent (range: 0 - 100) of this amino acid in the mutation."
+  percent: Float
+  "The number of reads for this amino acid in the mutation."
+  numReads: Long
+}
+
+"Comment bound to a certain mutation object."
+type BoundMutationComment {
+  "Unique name of the comment."
+  name: String
+  "Corresponding gene."
+  gene: Gene
+  "Corresponding drug class."
+  drugClass: DrugClass
+  "Mutation type of this comment."
+  type: CommentType
+  "Comment text."
+  text: String
+  "Mutated amino acid(s) that triggered the comment."
+  triggeredAAs: String @deprecated(reason: "Use `boundMutation { displayAAs }` instead.")
+  "The mutation that bound to this comment."
+  boundMutation: Mutation
+  "Text should be highlighted in the comment."
+  highlightText: [String]
+}
+
+"Comment type."
+enum CommentType {
+  Major
+  Accessory
+  NRTI
+  NNRTI
+  Uncertain
+  Other
+  Dosage
+}
+
+"Filter option for mutation set."
+enum MutationSetFilterOption {
+  "List only mutations which are APOBEC-mediated G-to-A hypermutation."
+  APOBEC
+  "List only drug resistance mutations which are APOBEC-mediated G-to-A hypermutation."
+  APOBEC_DRM
+  "List only mutations which are drug resistance mutation (DRM)."
+  DRM
+  "List all mutations at DRM positions (no need to be DRMs)."
+  DRP
+  "List only mutations which are not drug resistance mutation (DRM)."
+  notDRM
+  "Remove all unsequenced positions."
+  SEQUENCED_ONLY
+  "List only mutations which are PI DRM."
+  PI_DRM @deprecated(reason: "Use combination of `drugClass=PI` and `filterOptions=DRM` instead.")
+  "List only mutations which are NRTI DRM."
+  NRTI_DRM @deprecated(reason: "Use combination of `drugClass=NRTI` and `filterOptions=DRM` instead.")
+  "List only mutations which are NNRTI DRM."
+  NNRTI_DRM @deprecated(reason: "Use combination of `drugClass=NNRTI` and `filterOptions=DRM` instead.")
+  "List only mutations which are INSTI DRM."
+  INSTI_DRM @deprecated(reason: "Use combination of `drugClass=INSTI` and `filterOptions=DRM` instead.")
+  "List only mutations which are surveillance drug resistance mutations (SDRM)."
+  SDRM
+  "List only mutations which are not sruveillance drug resistance mutation (SDRM)."
+  notSDRM
+  "List only mutations which are PI SDRM."
+  PI_SDRM @deprecated(reason: "Use combination of `drugClass=PI` and `filterOptions=SDRM` instead.")
+  "List only mutations which are NRTI SDRM."
+  NRTI_SDRM @deprecated(reason: "Use combination of `drugClass=NRTI` and `filterOptions=SDRM` instead.")
+  "List only mutations which are NNRTI SDRM."
+  NNRTI_SDRM @deprecated(reason: "Use combination of `drugClass=NNRTI` and `filterOptions=SDRM` instead.")
+  "List only mutations which are INSTI SDRM."
+  INSTI_SDRM @deprecated(reason: "Use combination of `drugClass=INSTI` and `filterOptions=SDRM` instead.")
+  "List only mutations which are treatment-selected mutations (TSM)."
+  TSM
+  "List only mutations which are not treatment-selected mutations (TSM)."
+  notTSM
+  "List only mutations which are PI TSM."
+  PI_TSM @deprecated(reason: "Use combination of `drugClass=PI` and `filterOptions=TSM` instead.")
+  "List only mutations which are NRTI TSM."
+  NRTI_TSM @deprecated(reason: "Use combination of `drugClass=NRTI` and `filterOptions=TSM` instead.")
+  "List only mutations which are NNRTI TSM."
+  NNRTI_TSM @deprecated(reason: "Use combination of `drugClass=NNRTI` and `filterOptions=TSM` instead.")
+  "List only mutations which are INSTI TSM."
+  INSTI_TSM @deprecated(reason: "Use combination of `drugClass=INSTI` and `filterOptions=TSM` instead.")
+  "Use `includeGenes=PR instead."
+  GENE_PR
+  "Use `includeGenes=RT instead."
+  GENE_RT
+  "Use `includeGenes=IN instead."
+  GENE_IN
+  "Use `mutationType=Major` instead."
+  TYPE_MAJOR
+  "Use `mutationType=Accessory` instead."
+  TYPE_ACCESSORY
+  "Use `mutationType=NRTI` instead."
+  TYPE_NRTI
+  "Use `mutationType=NNRTI` instead."
+  TYPE_NNRTI
+  "Use `mutationType=Other` instead."
+  TYPE_OTHER
+  INSERTION
+  DELETION
+  UNUSUAL
+  "List all highly-ambiguous (HBDVN) mutations."
+  AMBIGUOUS
+  "List only mutations with stop codon(s)."
+  STOPCODON
+  "Accept a custom list of mutations and find the intersects."
+  CUSTOMLIST
+}
+
+"Main subtype that mutation prevalence supported."
+type MutationPrevalenceSubtype {
+  "Subtype name."
+  name: String
+  "Sbutype statistics by genes."
+  stats(
+    "Genes to be included in the results"
+    includeGenes: [EnumGene]
+  ): [MutationPrevalenceSubtypeStat]
+}
+
+"Statistics data for the subtype."
+type MutationPrevalenceSubtypeStat {
+  "Gene the statistic belongs to."
+  gene: Gene
+  "Total number of naive samples."
+  totalNaive: Int
+  "Total number of treated samples."
+  totalTreated: Int
+}
+
+"Prevalence data for an input mutation."
+type BoundMutationPrevalence {
+  "The mutation matched these prevalence data."
+  boundMutation: Mutation
+  "Prevalence data that matched the mutation."
+  matched: [MutationPrevalenceByAA]
+  "Other prevalence data at the mutation position."
+  others: [MutationPrevalenceByAA]
+}
+
+"Prevalence data for a single AA (or ins/deletion)."
+type MutationPrevalenceByAA {
+  "The amino acid."
+  AA: String
+  "Prevalence data of each subtype."
+  subtypes: [MutationPrevalence]
+}
+
+"Prevalence data for a single mutation."
+type MutationPrevalence {
+  "The amino acid at this position."
+  AA: String
+  "Subtype this prevalence belongs to."
+  subtype: MutationPrevalenceSubtype
+  "Total number of naive samples which contain the mutation position."
+  totalNaive: Int
+  "Total number of naive samples which contain the mutation."
+  frequencyNaive: Int
+  "Proportion of certain mutation occured in the naive samples which contain that position. Equals to 100 * frequencyNaive / totalNaive."
+  percentageNaive: Float
+  "Total number of treated samples which contain the mutation position."
+  totalTreated: Int
+  "Total number of treated samples which contain the mutation."
+  frequencyTreated: Int
+  "Proportion of certain mutation occured in the treated samples which contain that position. Equals to 100 * frequencyTreated / totalTreated."
+  percentageTreated: Float
+}

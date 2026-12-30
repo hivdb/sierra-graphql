@@ -1,0 +1,386 @@
+input SequenceReadsInput {
+  "An identifiable name for identifying the result from the returning list."
+  name: String
+  "Strain of this sequence."
+  strain: StrainEnum
+  "List of all reads belong to this sequence."
+  allReads: [PositionCodonReadsInput]
+  "Optional consensus information of untranslated regions to be added in assembled consensus sequence."
+  untranslatedRegions: [UntranslatedRegionInput]
+  "The maximum allowed mixture percentage cutoff. Default to one if this field was left empty or had a negative number specified. Valid value ranges from 0 to 1."
+  maxMixtureRate: Float = 1.0
+  "The minimal prevalence cutoff to apply on each **codon**. Default to zero if this field was left empty or had a negative number specified. Valid value ranges from 0 to 1."
+  minPrevalence: Float = 0.0
+  "The minimal read depth for **codons**. Default to one if this field was left empty or had a negative number specified."
+  minCodonReads: Long = 1
+  "The minimal read depth for **positions**. Default to one if this field was left empty or had a negative number specified."
+  minPositionReads: Long = 1
+}
+
+"Codon reads at a single position."
+input PositionCodonReadsInput {
+  "Gene of this position."
+  gene: EnumGene
+  "Codon/amino acid position (1-based). Reads at positions outside of the gene are ignored."
+  position: Int
+  "Total reads at this position. The field will be automatically calculated from `allCodonReads` if it's absent."
+  totalReads: Long = -1
+  "All codon reads at this position."
+  allCodonReads: [OneCodonReadsInput]
+}
+
+"A single codon reads."
+input OneCodonReadsInput {
+  "The triplet codon. Insertion should be append to the triplet NAs directly. Deletion should use '-'."
+  codon: String
+  "Number of reads for this codon."
+  reads: Long
+}
+
+"Optional untranslated region data."
+input UntranslatedRegionInput {
+  "Name of untranslated region."
+  name: String
+  "Absolute position (1-based) where this untranslated region started. The region is ignored if it exceeds the reference genome."
+  refStart: Long
+  "Absolute position (1-based) where this untranslated region ended. The region is ignored if it exceeds the reference genome."
+  refEnd: Long
+  "NA Consensus of this untranslated region."
+  consensus: String
+}
+
+type SequenceReadsAnalysis {
+  "Name of this sequence."
+  name: String
+  "Strain of this sequence."
+  strain: Strain
+  "Algorithm suggested minimal prevalence cutoff. This cutoff is looser and may include more problematic mutations."
+  cutoffSuggestionLooserLimit: Float
+  "Algorithm suggested minimal prevalence cutoff. This cutoff is stricter and include less problematic mutations."
+  cutoffSuggestionStricterLimit: Float
+  "Validation results for the sequence reads."
+  validationResults(
+    "Genes to be included in the results"
+    includeGenes: [EnumGene]
+  ): [ValidationResult]
+  "The actual minimal prevalence cutoff applied on this sequence."
+  actualMinPrevalence: Float
+  "The input minimal prevalence cutoff applied on this sequence."
+  minPrevalence: Float
+  "The minimal codon count cutoff applied on this sequence."
+  minCodonReads: Long
+  "The minimal read depth for each position of the sequence reads."
+  minPositionReads: Long
+  "Available genes found in the sequence reads."
+  availableGenes: [Gene]
+  "List of sequence reads distinguished by genes."
+  allGeneSequenceReads(
+    "Genes to be included in the results"
+    includeGenes: [EnumGene]
+  ): [GeneSequenceReads]
+  "List of HIV1 groups or subtypes, or HIV species. Sorted by the similarity from most to least."
+  subtypes(
+    "Fetch only the first nth closest subtypes. Default to 2."
+    first: Int = 2
+  ): [HIVBoundSubtype]
+  "The best matching subtype."
+  bestMatchingSubtype: HIVBoundSubtype
+  "Maximum allowed mixture percentage specified by input."
+  maxMixtureRate: Float
+  "Post-filter nucleotide mixture percentage."
+  mixtureRate: Float
+  "All mutations found in the sequence reads."
+  mutations(
+    "List of filter options for the mutation set."
+    filterOptions: [MutationSetFilterOption],
+    "Specify a gene/genes for filtering the mutation set."
+    includeGenes: [EnumGene],
+    "Specify a drug class for filtering the mutation set."
+    drugClass: DrugClassEnum,
+    "Specify a mutation type for filtering the mutation set."
+    mutationType: MutationType,
+    "List of possible mutation strings that should be included in this query if presented. Gene need to be prepend if the gene is not able to be inferred from the context."
+    customList: [String]
+  ): [Mutation]
+  "Number of mutations without counting unsequenced regions and multiple continuous deletions"
+  mutationCount: Int
+  "Number of unusual mutations without counting unsequenced regions and multiple continuous deletions"
+  unusualMutationCount: Int
+  "Histogram data for sequence reads."
+  histogram(
+    "Percent lower limit of filtering codon reads (range: 0-100)."
+    pcntLowerLimit: Float = 0.001,
+    "Percent lower limit of filtering codon reads (range: 0-100)."
+    pcntUpperLimit: Float = 0.2,
+    "Number of bins wanted in this histogram. (either `numBins` or `binTicks` must be provided; at most 200 bins)"
+    numBins: Int,
+    "Bin ticks wanted in this histogram. (either `numBins` or `binTicks` must be provided; at most 200 bins)"
+    binTicks: [Float] = [0.001, 0.002, 0.005, 0.01, 0.02, 0.05, 0.1, 0.2],
+    "Generate cumulative histogram data instead."
+    cumulative: Boolean = true,
+    "Aggregation option."
+    aggregatesBy: EnumSequenceReadsHistogramAggregatesOption = Position
+  ): SequenceReadsHistogram
+  "Histogram data for sequence reads."
+  histogramByCodonReads(
+    "Codon count cutoffs wanted in this histogram."
+    codonReadsCutoffs: [Long] = [16, 32, 64, 128, 256, 512, 1024, 2048],
+    "Aggregation option."
+    aggregatesBy: EnumSequenceReadsHistogramAggregatesOption = Position
+  ): SequenceReadsHistogramByCodonReads
+  "Descriptive statistics of read depth for all positions."
+  readDepthStats: DescriptiveStatistics
+  "Descriptive statistics of read depth for drug resistance positions."
+  readDepthStatsDRP: DescriptiveStatistics
+  "Codon reads coverage."
+  codonReadsCoverage(
+    "Genes to be included in the results"
+    includeGenes: [EnumGene]
+  ): [OneCodonReadsCoverage]
+  "Position codon reads in this gene sequence (json formated)."
+  internalJsonCodonReadsCoverage(
+    "Genes to be included in the results"
+    includeGenes: [EnumGene]
+  ): String
+  "Cutoff key points showing the interaction between and the effection of different configuration of the cutoff arguments `maxMixtureRate` and `minPrevalence`."
+  cutoffKeyPoints: [CutoffKeyPoint]
+  "Unaligned sequence consensus assembled from codon reads and untranslated regions. Ambiguous nucleotides are included."
+  assembledConsensus: String
+  "Unaligned sequence consensus assembled from codon reads and untranslated regions. Only unambiguous nucleotides are included."
+  assembledUnambiguousConsensus: String
+  "List of mutation prevalence results."
+  mutationPrevalences(
+    "Genes to be included in the results"
+    includeGenes: [EnumGene]
+  ): [BoundMutationPrevalence]
+}
+
+type GeneSequenceReads {
+  "Sequence gene and the reference sequence."
+  gene: Gene
+  "The first sequenced position (start from 1) in protein relative to the reference sequence."
+  firstAA: Int
+  "The last sequenced position (start from 1) in protein relative to the reference sequence."
+  lastAA: Int
+  "Position codon reads in this gene sequence."
+  allPositionCodonReads: [PositionCodonReads]
+  "Position codon reads in this gene sequence (json formated)."
+  internalJsonAllPositionCodonReads(
+    "Exclude codons matched subtype B consensus."
+    mutationOnly: Boolean = false,
+    "Exclude codons with proportions higher than specified value (0 - 1)."
+    maxProportion: Float,
+    "Exclude codons with proportions lower than specified value (0 - 1)."
+    minProportion: Float
+  ): String
+  "The amino acid size of this sequence including unsequenced region."
+  size: Int
+  "The sequenced positions of this sequence."
+  numPositions: Int
+  "Descriptive statistics of all read depth."
+  readDepthStats: DescriptiveStatistics
+  "Aligned DNA sequence without insertions and insertion gaps."
+  alignedNAs: String
+  "Aligned protein sequence without insertions and insertion gaps. Mixtures are represented as \"X\"."
+  alignedAAs: String
+  "All mutations found in the aligned sequence."
+  mutations(
+    "List of filter options for the mutation set."
+    filterOptions: [MutationSetFilterOption],
+    "Specify a drug class for filtering the mutation set."
+    drugClass: DrugClassEnum,
+    "Specify a mutation type for filtering the mutation set."
+    mutationType: MutationType,
+    "List of possible mutation strings that should be included in this query if presented. Gene need to be prepend if the gene is not able to be inferred from the context."
+    customList: [String]
+  ): [Mutation]
+  "Number of mutations without counting unsequenced regions and multiple continuous deletions"
+  mutationCount: Int
+  "Number of unusual mutations without counting unsequenced regions and multiple continuous deletions"
+  unusualMutationCount: Int
+  "Histogram data for sequence reads."
+  histogram(
+    "Percent lower limit of filtering codon reads (range: 0-100)."
+    pcntLowerLimit: Float = 0.001,
+    "Percent lower limit of filtering codon reads (range: 0-100)."
+    pcntUpperLimit: Float = 0.2,
+    "Number of bins wanted in this histogram. (either `numBins` or `binTicks` must be provided; at most 200 bins)"
+    numBins: Int,
+    "Bin ticks wanted in this histogram. (either `numBins` or `binTicks` must be provided; at most 200 bins)"
+    binTicks: [Float] = [0.001, 0.002, 0.005, 0.01, 0.02, 0.05, 0.1, 0.2],
+    "Generate cumulative histogram data instead."
+    cumulative: Boolean = true,
+    "Aggregation option."
+    aggregatesBy: EnumSequenceReadsHistogramAggregatesOption = Position
+  ): SequenceReadsHistogram
+  "The unsequenced regions of this aligned gene sequence."
+  unsequencedRegions: UnsequencedRegions
+}
+
+"Codon reads at a single position."
+type PositionCodonReads {
+  "Gene of this position."
+  gene: Gene
+  "Codon/amino acid position."
+  position: Int
+  "Total reads at this position. The field will be automatically calculated from `allCodonReads` if it's absent."
+  totalReads: Long
+  "All codon reads at this position."
+  codonReads(
+    "Exclude codons matched subtype B consensus."
+    mutationOnly: Boolean = false,
+    "Exclude codons with proportions higher than specified value (0 - 1)."
+    maxProportion: Float,
+    "Exclude codons with proportions lower than specified value (0 - 1)."
+    minProportion: Float
+  ): [OneCodonReads]
+}
+
+"A single codon reads."
+type OneCodonReads {
+  "The triplet codon. Insertion should be append to the triplet NAs directly. Deletion should use '-'."
+  codon: String
+  "Number of reads for this codon."
+  reads: Long
+  "The corresponding reference amino acid."
+  refAminoAcid: String
+  "The corresponding amino acid."
+  aminoAcid: String
+  "Codon proportion of current position (0.0 - 1.0)"
+  proportion: Float
+  "Codon prevalence in HIVDB database (0.0 - 1.0)"
+  codonPercent: Float
+  "Amino acid prevalence in HIVDB database (0.0 - 1.0)"
+  aaPercent: Float
+  "The amino acid is the same as the reference (consensus) amino acid."
+  isReference: Boolean
+  "The amino acid is a known drug resistance mutation (DRM)."
+  isDRM: Boolean
+  "The amino acid is an unusual mutation."
+  isUnusual: Boolean
+  "The amino acid is a signature APOBEC-mediated hypermutation."
+  isApobecMutation: Boolean
+  "The amino acid is a drug resistance mutation (DRM) might be caused by APOBEC-mediated G-to-A hypermutation."
+  isApobecDRM: Boolean
+}
+
+type OneCodonReadsCoverage {
+  "Gene of this record."
+  gene: Gene
+  "Codon position in this gene."
+  position: Long
+  "Total reads of this position."
+  totalReads: Long
+  "This position is trimmed or not."
+  isTrimmed: Boolean
+}
+
+"Related `mixtureRate` and `minPrevalence`."
+type CutoffKeyPoint {
+  "Mixture rate of all included NAs"
+  mixtureRate: Float
+  "Minimal prevalence of all included codons"
+  minPrevalence: Float
+  "Is current `mixtureRate` above the input threshold `maxMixtureRate`?"
+  isAboveMixtureRateThreshold: Boolean
+  "Is current `minPrevalence` below the input argument `minPrevalence`?"
+  isBelowMinPrevalenceThreshold: Boolean
+}
+
+"Descriptive statistics for a list of values."
+type DescriptiveStatistics {
+  "The arithmetic mean of the available values."
+  mean: Float
+  "The standard deviation of the available values."
+  standardDeviation: Float
+  "The minimum of the available values."
+  min: Float
+  "The maximum of the available values."
+  max: Float
+  "The number of the available values."
+  n: Float
+  "The sum of the available values."
+  sum: Float
+  "The set of available values."
+  values: [Float]
+  "An estimate for the pth percentile of the stored values."
+  percentile(
+    "The requested percentile (scaled from 0 - 100)"
+    p: Float
+  ): Float
+}
+
+"Histogram data for sequence reads."
+type SequenceReadsHistogram {
+  "Usual sites histogram data."
+  usualSites: [SequenceReadsHistogramBin]
+  "Usual sites histogram data. This attribute allows to specify the group of treatment and subtype."
+  usualSitesBy(
+    "Specify treatment group."
+    treatment: String = "all",
+    "Specify subtype group."
+    subtype: String = "all"
+  ): [SequenceReadsHistogramBin]
+  "Sites with drug resistance mutations histogram data."
+  drmSites: [SequenceReadsHistogramBin]
+  "Unusual sites histogram data."
+  unusualSites: [SequenceReadsHistogramBin]
+  "Unusual & APOBEC sites histogram data."
+  unusualApobecSites: [SequenceReadsHistogramBin]
+  "Unusual & Non-APOBEC sites histogram data."
+  unusualNonApobecSites: [SequenceReadsHistogramBin]
+  "APOBEC sites histogram data."
+  apobecSites: [SequenceReadsHistogramBin]
+  "APOBEC DRM sites histogram data."
+  apobecDrmSites: [SequenceReadsHistogramBin]
+  "Stop codon sites histogram data."
+  stopCodonSites: [SequenceReadsHistogramBin]
+  "Total number of positions."
+  numPositions: Int
+}
+
+"A single bin data of the histogram."
+type SequenceReadsHistogramBin {
+  "Percent start (X axis) of this bin."
+  percentStart: Float
+  "Percent stop (X axis) of this bin."
+  percentStop: Float
+  "Total count (Y axis) of this bin."
+  count: Int
+}
+
+enum EnumSequenceReadsHistogramAggregatesOption {
+  Codon
+  AminoAcid
+  Position
+}
+
+"Histogram data for sequence reads."
+type SequenceReadsHistogramByCodonReads {
+  "Usual sites histogram data."
+  usualSites: [SequenceReadsHistogramByCodonReadsBin]
+  "Sites with drug resistance mutations histogram data."
+  drmSites: [SequenceReadsHistogramByCodonReadsBin]
+  "Unusual sites histogram data."
+  unusualSites: [SequenceReadsHistogramByCodonReadsBin]
+  "Unusual & APOBEC sites histogram data."
+  unusualApobecSites: [SequenceReadsHistogramByCodonReadsBin]
+  "Unusual & Non-APOBEC sites histogram data."
+  unusualNonApobecSites: [SequenceReadsHistogramByCodonReadsBin]
+  "APOBEC sites histogram data."
+  apobecSites: [SequenceReadsHistogramByCodonReadsBin]
+  "APOBEC DRM sites histogram data."
+  apobecDrmSites: [SequenceReadsHistogramByCodonReadsBin]
+  "Stop codon sites histogram data."
+  stopCodonSites: [SequenceReadsHistogramByCodonReadsBin]
+  "Total number of positions."
+  numPositions: Int
+}
+
+"A single bin data of the histogram."
+type SequenceReadsHistogramByCodonReadsBin {
+  "Codon count cutoff (minimal) of this bin."
+  cutoff: Long
+  "Total count (Y axis) of this bin."
+  count: Int
+}
