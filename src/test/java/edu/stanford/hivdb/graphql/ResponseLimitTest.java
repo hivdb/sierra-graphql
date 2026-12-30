@@ -20,6 +20,7 @@ package edu.stanford.hivdb.graphql;
 
 import static org.junit.Assert.*;
 
+import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 import java.util.Map;
@@ -112,6 +113,29 @@ public class ResponseLimitTest {
 		List<List<String>> patterns = Collections.nCopies(100, List.of("RT:184V"));
 		assertRejected(execute(20, 500, 0, PATTERNS, Map.of("patterns", patterns)));
 		assertAllowed(execute(20, 50000, 0, PATTERNS, Map.of("patterns", patterns)));
+	}
+
+	/** Clients send many samples in one request, and the response has all the reads again */
+	@Test
+	public void testManySamplesOfReadsAllowed() {
+		List<Map<String, Object>> allReads = new ArrayList<>();
+		for (int pos = 1; pos <= 99; pos ++) {
+			allReads.add(Queries.reads("PR", pos, "AAA", 60, "GAT", 30, "AAT", 10));
+		}
+		String query =
+			"query ($samples: [SequenceReadsInput]) { sequenceReadsAnalysis(sequenceReads: $samples) { name " +
+			"codonReadsCoverage { gene { name } position totalReads isTrimmed } internalJsonCodonReadsCoverage " +
+			"mutations { text totalReads allAAReads { aminoAcid numReads percent } } " +
+			"allGeneSequenceReads { internalJsonAllPositionCodonReads allPositionCodonReads { position totalReads " +
+			"codonReads { codon reads refAminoAcid aminoAcid proportion codonPercent aaPercent isReference isDRM } } } } }";
+		for (int numSamples : new int[] {1, 20}) {
+			List<Map<String, Object>> samples = Collections.nCopies(numSamples, Map.of("name", "sample", "allReads", allReads));
+			ExecutionResult result = SierraSchema.makeGraphQL(VIRUS).execute(
+				ExecutionInput.newExecutionInput().query(query).variables(Map.of("samples", samples)).build());
+			assertAllowed(result);
+			Map<String, List<?>> data = result.getData();
+			assertEquals(numSamples, data.get("sequenceReadsAnalysis").size());
+		}
 	}
 
 	/** Repeated long texts are within the limit of selected fields, but the response is too large */
