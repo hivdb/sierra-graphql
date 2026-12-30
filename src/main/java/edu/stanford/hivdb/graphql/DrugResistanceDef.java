@@ -67,7 +67,8 @@ public class DrugResistanceDef {
 
 	private static <VirusT extends Virus<VirusT>> DataFetcher<List<Map<String, Object>>> makeDrugScoresDataFetcher(VirusT virusIns) {
 		return env -> {
-			DrugClass<VirusT> drugClassArg = env.getArgument("drugClass");
+			// the values of this enum are names, not objects
+			DrugClass<VirusT> drugClassArg = virusIns.getDrugClass(env.getArgument("drugClass"));
 			GeneDR<VirusT> geneDR = env.getSource();
 			Gene<VirusT> gene = geneDR.getGene();
 			List<Map<String, Object>> results = new ArrayList<>();

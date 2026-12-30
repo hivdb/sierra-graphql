@@ -164,6 +164,12 @@ public class PositionCodonReadsDef {
 				"be caused by APOBEC-mediated G-to-A hypermutation."))
 		.build();
 	
+	/** Both limits of the proportion are optional */
+	protected static double getProportion(DataFetchingEnvironment env, String name, double defaultValue) {
+		Double value = env.getArgument(name);
+		return value == null ? defaultValue : value;
+	}
+
 	protected static UnaryOperator<GraphQLFieldDefinition.Builder> codonReadsArgs = field -> field
 		.argument(arg -> arg
 			.type(GraphQLBoolean)
@@ -217,8 +223,8 @@ public class PositionCodonReadsDef {
 			PositionCodonReads<VirusT> pcr = env.getSource();
 			return pcr.getCodonReads(
 				(Boolean) env.getArgument("mutationOnly"),
-				(double) env.getArgument("maxProportion"),
-				(double) env.getArgument("minProportion")
+				getProportion(env, "maxProportion", 1.),
+				getProportion(env, "minProportion", 0.)
 			);
 		};
 	};

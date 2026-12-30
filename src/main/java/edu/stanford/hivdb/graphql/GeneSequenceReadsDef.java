@@ -51,8 +51,8 @@ public class GeneSequenceReadsDef {
 			.stream()
 			.map(pcr -> pcr.extMap(
 				(Boolean) env.getArgument("mutationOnly"),
-				(double) env.getArgument("maxProportion"),
-				(double) env.getArgument("minProportion")
+				getProportion(env, "maxProportion", 1.),
+				getProportion(env, "minProportion", 0.)
 			))
 			.collect(Collectors.toList()));
 	};

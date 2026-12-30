@@ -25,7 +25,7 @@ public class SequenceReadsHistogramByCodonReadsDef {
 
 	public static DataFetcher<SequenceReadsHistogramByCodonReads<?>> seqReadsHistogramByCodonReadsDataFetcher = env -> {
 		WithSequenceReadsHistogramByCodonReads<?> seqReads = env.getSource();
-		List<Double> codonReadsCutoffs = env.getArgument("codonReadsCutoffs");
+		List<Long> codonReadsCutoffs = env.getArgument("codonReadsCutoffs");
 		AggregationOption aggBy = env.getArgument("aggregatesBy");
 		checkNumBins(codonReadsCutoffs.size());
 		return seqReads.getHistogramByCodonReads(
@@ -96,7 +96,7 @@ public class SequenceReadsHistogramByCodonReadsDef {
 		.argument(arg -> arg
 		 	.name("codonReadsCutoffs")
 		 	.type(new GraphQLList(GraphQLLong))
-		 	.defaultValue(Arrays.asList(16, 32, 64, 128, 256, 512, 1024, 2048))
+		 	.defaultValue(Arrays.asList(16L, 32L, 64L, 128L, 256L, 512L, 1024L, 2048L))
 		 	.description("Codon count cutoffs wanted in this histogram."))
 		.argument(arg -> arg
 			.name("aggregatesBy")
