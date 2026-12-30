@@ -30,9 +30,9 @@ These environment variables change the limits:
 
 | Variable | Default | Limit |
 |---|---|---|
-| `MAXIMUM_SEQUENCES_PER_PAYLOAD` | 120 | Sequences in one request |
+| `MAXIMUM_SEQUENCES_PER_PAYLOAD` | 120 | Sequences in one request, in all its `sequenceAnalysis` fields together |
 | `MAXIMUM_FIELDS_PER_QUERY` | 500 | Fields selected in one request |
-| `MAXIMUM_ANALYSES_PER_QUERY` | 5 | Analyses, such as `sequenceAnalysis`, in one request |
+| `MAXIMUM_ANALYSES_PER_QUERY` | 20 | Analyses, such as `sequenceAnalysis`, in one request |
 | `MAXIMUM_RESPONSE_BASE_SIZE` | 300000 | Characters in one response, see below |
 | `MAXIMUM_RESPONSE_SIZE_PER_ANALYSIS` | 750000 | Added for each sequence, pattern etc. which was analyzed, up to `MAXIMUM_SEQUENCES_PER_PAYLOAD` |
 | `MAXIMUM_RESPONSE_SIZE_PER_REQUEST_CHARACTER` | 50 | Added for each character of the query and variables |
