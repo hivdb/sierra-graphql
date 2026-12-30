@@ -19,32 +19,18 @@
 package edu.stanford.hivdb.graphql;
 
 import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.assertNotNull;
 
-import java.io.IOException;
-import java.io.InputStream;
-import java.nio.charset.StandardCharsets;
-import java.nio.file.Files;
-import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.Collections;
-import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
-import java.util.Set;
 import java.util.stream.Collectors;
 
 import edu.stanford.hivdb.testutils.SampleSequence;
 import edu.stanford.hivdb.testutils.TestVirus;
-import edu.stanford.hivdb.utilities.Json;
 import graphql.ExecutionInput;
 import graphql.ExecutionResult;
 import graphql.GraphQL;
-import graphql.schema.GraphQLFieldDefinition;
-import graphql.schema.GraphQLObjectType;
-import graphql.schema.GraphQLSchema;
-import graphql.schema.GraphQLTypeUtil;
-import graphql.schema.GraphQLUnmodifiedType;
 
 /** Helpers to send queries to the schema of a test virus and to check the answers */
 class Queries {
@@ -141,60 +127,6 @@ class Queries {
 		return get(
 			"query ($mutations: [String]) { mutationsAnalysis(mutations: $mutations) { " + selection + " } }",
 			Map.of("mutations", mutations));
-	}
-
-	/**
-	 * Selects all fields of a type and of the types below it. Where a type
-	 * appears again, only its name or text is selected, or else its plain
-	 * fields. The same is done for the types in `shortTypes`.
-	 */
-	static String selectAll(GraphQLSchema schema, String typeName, String... shortTypes) {
-		return selectAll(schema.getObjectType(typeName), new HashSet<>(List.of(shortTypes)));
-	}
-
-	private static String selectAll(GraphQLObjectType type, Set<String> seen) {
-		boolean isFirst = seen.add(type.getName());
-		if (!isFirst) {
-			for (String name : List.of("name", "text")) {
-				if (type.getFieldDefinition(name) != null) {
-					return name;
-				}
-			}
-		}
-		List<String> fields = new ArrayList<>();
-		for (GraphQLFieldDefinition field : type.getFieldDefinitions()) {
-			GraphQLUnmodifiedType fieldType = GraphQLTypeUtil.unwrapAll(field.getType());
-			if (!(fieldType instanceof GraphQLObjectType)) {
-				fields.add(field.getName());
-			}
-			else if (isFirst) {
-				fields.add(field.getName() + " { " + selectAll((GraphQLObjectType) fieldType, seen) + " }");
-			}
-		}
-		return String.join(" ", fields);
-	}
-
-	/**
-	 * Compares a text with a file in `src/test/resources/expected`. To accept
-	 * an intended change, run the tests once with UPDATE_EXPECTED=1 and check
-	 * the difference before the commit.
-	 */
-	static void assertExpected(String fileName, String actual) throws IOException {
-		actual = actual.stripTrailing() + "\n";
-		if (System.getenv("UPDATE_EXPECTED") != null) {
-			Path path = Path.of("src/test/resources/expected", fileName);
-			Files.createDirectories(path.getParent());
-			Files.writeString(path, actual);
-			return;
-		}
-		try (InputStream stream = Queries.class.getResourceAsStream("/expected/" + fileName)) {
-			assertNotNull("No such file: " + fileName, stream);
-			assertEquals(fileName, new String(stream.readAllBytes(), StandardCharsets.UTF_8), actual);
-		}
-	}
-
-	static void assertExpectedJson(String fileName, Object actual) throws IOException {
-		assertExpected(fileName, Json.dumps(actual));
 	}
 
 }
