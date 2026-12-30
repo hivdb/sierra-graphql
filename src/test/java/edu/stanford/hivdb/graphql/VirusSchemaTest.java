@@ -30,6 +30,7 @@ import java.util.Map;
 
 import org.junit.Test;
 
+import edu.stanford.hivdb.mutations.MutationSet;
 import edu.stanford.hivdb.testutils.TwoStrainVirus;
 import edu.stanford.hivdb.viruses.Virus;
 import edu.stanford.hivdb.viruses.VirusGraphQLExtension;
@@ -137,6 +138,45 @@ public class VirusSchemaTest {
 			// this argument has the same default value as in all other fields
 			"unchanged", List.of("PR", "RT", "IN")
 		), result.getData());
+	}
+
+	@Test
+	public void testExtensionWithMutations() {
+		TwoStrainVirus hiv2 = TwoStrainVirus.getInstance();
+		MutationSet<TwoStrainVirus> mutations = hiv2.newMutationSet("PR:I50V, RT:K65R, RT:V75T, RT:E138K");
+		TwoStrainSchema virus = newVirus(Map.of("getVirusGraphQLExtension", new VirusGraphQLExtension() {
+			@Override
+			public String getExtendedSchema() {
+				return """
+					extend type Root { comment: Comment }
+					type Comment {
+						triggeredMutations(filterOptions: [MutationSetFilterOption], mutationType: MutationType): [Mutation]
+					}
+					""";
+			}
+
+			@Override
+			public GraphQLCodeRegistry getExtendedCodonRegistry() {
+				DataFetcher<?> comment = env -> Map.of("triggeredMutations", mutations);
+				return GraphQLCodeRegistry.newCodeRegistry()
+					.dataFetcher(coordinates("Root", "comment"), comment)
+					.dataFetcher(coordinates("Comment", "triggeredMutations"), new MutationSetFetcher<>(hiv2, "triggeredMutations"))
+					.build();
+			}
+		}));
+
+		ExecutionResult result = virus.graphQL.execute(
+			"{ comment { all: triggeredMutations { text } drms: triggeredMutations(filterOptions: [DRM]) { text } } }");
+		assertEquals(List.of(), result.getErrors());
+		assertEquals(Map.of("comment", Map.of(
+			"all", toTexts(mutations),
+			"drms", toTexts(mutations.getDRMs())
+		)), result.getData());
+		assertEquals(2, mutations.getDRMs().size());
+	}
+
+	private static List<Map<String, String>> toTexts(MutationSet<?> mutations) {
+		return mutations.stream().map(mut -> Map.of("text", mut.getShortText())).toList();
 	}
 
 }

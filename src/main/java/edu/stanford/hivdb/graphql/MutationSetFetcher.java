@@ -36,7 +36,10 @@ import graphql.execution.DataFetcherResult;
 import graphql.schema.DataFetcher;
 import graphql.schema.DataFetchingEnvironment;
 
-/** Gets the field `mutations` and applies the filters in its arguments */
+/**
+ * Gets a set of mutations, by default the property `mutations`, and applies
+ * the filters in the arguments of its field.
+ */
 public class MutationSetFetcher<T extends Virus<T>> implements DataFetcher<DataFetcherResult<MutationSet<T>>> {
 
 	/** The descriptions are in the schema */
@@ -51,16 +54,23 @@ public class MutationSetFetcher<T extends Virus<T>> implements DataFetcher<DataF
 	}
 
 	private final T virus;
+	private final String propertyName;
 
 	MutationSetFetcher(T virus) {
+		this(virus, "mutations");
+	}
+
+	/** For fields which a virus adds with a VirusGraphQLExtension */
+	public MutationSetFetcher(T virus, String propertyName) {
 		this.virus = virus;
+		this.propertyName = propertyName;
 	}
 
 	@Override
 	public DataFetcherResult<MutationSet<T>> get(DataFetchingEnvironment env) {
 		Object source = env.getSource();
 		@SuppressWarnings("unchecked")
-		MutationSet<T> mutations = (MutationSet<T>) PropertyFetcher.getProperty("mutations", source, env);
+		MutationSet<T> mutations = (MutationSet<T>) PropertyFetcher.getProperty(propertyName, source, env);
 		return DataFetcherResult.<MutationSet<T>>newResult()
 			.data(filter(mutations, env))
 			// tells the fields of a mutation which regions were sequenced
