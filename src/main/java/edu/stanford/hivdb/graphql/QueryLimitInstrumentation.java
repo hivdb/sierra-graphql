@@ -55,7 +55,7 @@ import graphql.validation.ValidationError;
  * Rejects operations whose response could be far larger than the request,
  * before any data fetcher runs.
  *
- * Two rules are applied:
+ * Three rules are applied:
  *
  * 1. The number of selected fields, counted after fragments are expanded, is
  *    limited. This stops the same list from being repeated through aliases or
@@ -68,13 +68,23 @@ import graphql.validation.ValidationError;
  *    multiplies the response size but only returns data that the outer
  *    selection already has. Selecting other fields of the repeated type,
  *    e.g. `drugs { drugClass { name } }`, is still allowed.
+ *
+ * 3. The number of analyses, such as `sequenceAnalysis`, is limited. Each of
+ *    them aligns or scores its own input, so repeating them through aliases
+ *    makes one small request as expensive as many. The input of one analysis
+ *    can be a list, clients don't need more than one for the same query.
  */
 public class QueryLimitInstrumentation extends SimplePerformantInstrumentation {
 
-	private final int maxFields;
+	private static final Set<String> ANALYSIS_FIELDS = Set.of(
+		"sequenceAnalysis", "sequenceReadsAnalysis", "mutationsAnalysis", "patternAnalysis");
 
-	public QueryLimitInstrumentation(int maxFields) {
+	private final int maxFields;
+	private final int maxAnalyses;
+
+	public QueryLimitInstrumentation(int maxFields, int maxAnalyses) {
 		this.maxFields = maxFields;
+		this.maxAnalyses = maxAnalyses;
 	}
 
 	@Override
@@ -92,6 +102,8 @@ public class QueryLimitInstrumentation extends SimplePerformantInstrumentation {
 		InstrumentationState state
 	) {
 		ExecutionContext context = parameters.getExecutionContext();
+		new AnalysisCounter(context.getFragmentsByName())
+			.count(context.getOperationDefinition().getSelectionSet());
 		new CycleChecker(context.getGraphQLSchema(), context.getFragmentsByName())
 			.check(
 				context.getOperationDefinition().getSelectionSet(),
@@ -154,6 +166,48 @@ public class QueryLimitInstrumentation extends SimplePerformantInstrumentation {
 					if (fragment != null) {
 						count(fragment.getSelectionSet());
 					}
+				}
+			}
+		}
+	}
+
+	/**
+	 * Counts the analyses of the operation which is going to be executed. They
+	 * are only available at the top level: in `Root`, or in its field `viewer`.
+	 */
+	private class AnalysisCounter {
+
+		private final Map<String, FragmentDefinition> fragments;
+		private int numAnalyses = 0;
+
+		private AnalysisCounter(Map<String, FragmentDefinition> fragments) {
+			this.fragments = fragments;
+		}
+
+		private void count(SelectionSet selectionSet) {
+			for (Selection<?> selection : selectionSet.getSelections()) {
+				if (selection instanceof Field) {
+					countField((Field) selection);
+				}
+				else if (selection instanceof InlineFragment) {
+					count(((InlineFragment) selection).getSelectionSet());
+				}
+				else if (selection instanceof FragmentSpread) {
+					count(fragments.get(((FragmentSpread) selection).getName()).getSelectionSet());
+				}
+			}
+		}
+
+		private void countField(Field field) {
+			if (field.getName().equals("viewer")) {
+				count(field.getSelectionSet());
+			}
+			else if (ANALYSIS_FIELDS.contains(field.getName())) {
+				numAnalyses ++;
+				if (numAnalyses > maxAnalyses) {
+					throw new AbortExecutionException(String.format(
+						"Too many analyses in one request (limit: %d). " +
+						"Submit the inputs as one list or in separate requests.", maxAnalyses));
 				}
 			}
 		}

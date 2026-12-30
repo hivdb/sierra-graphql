@@ -43,6 +43,7 @@ public class SierraSchema {
 
 	private static final int MAXIMUM_SEQUENCES_PER_PAYLOAD = getEnv("MAXIMUM_SEQUENCES_PER_PAYLOAD", 120);
 	private static final int MAXIMUM_FIELDS_PER_QUERY = getEnv("MAXIMUM_FIELDS_PER_QUERY", 500);
+	private static final int MAXIMUM_ANALYSES_PER_QUERY = getEnv("MAXIMUM_ANALYSES_PER_QUERY", 5);
 	private static final int MAXIMUM_QUERY_CHARACTERS = 10 * 1024 * 1024;
 	private static final int MAXIMUM_QUERY_TOKENS = 100000;
 
@@ -110,7 +111,7 @@ public class SierraSchema {
 	 */
 	public static <T extends Virus<T>> GraphQL makeGraphQL(T virus) {
 		return GraphQL.newGraphQL(makeSchema(virus))
-			.instrumentation(new QueryLimitInstrumentation(MAXIMUM_FIELDS_PER_QUERY))
+			.instrumentation(new QueryLimitInstrumentation(MAXIMUM_FIELDS_PER_QUERY, MAXIMUM_ANALYSES_PER_QUERY))
 			.build();
 	}
 

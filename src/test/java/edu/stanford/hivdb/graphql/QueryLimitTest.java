@@ -139,6 +139,52 @@ public class QueryLimitTest {
 		assertRejected("Too many fields", query + " extra: genes { name } }");
 	}
 
+	private static String repeatAnalysis(int times) {
+		StringBuilder selections = new StringBuilder();
+		for (int i = 0; i < times; i ++) {
+			selections.append(String.format("a%d: mutationsAnalysis(mutations: []) { __typename } ", i));
+		}
+		return selections.toString();
+	}
+
+	@Test
+	public void testTooManyAnalysesRejected() {
+		String message = "Too many analyses in one request (limit: 5)";
+		assertAllowed("{ " + repeatAnalysis(5) + "}");
+		assertRejected(message, "{ " + repeatAnalysis(6) + "}");
+		assertAllowed("{ viewer { " + repeatAnalysis(5) + "} }");
+		assertRejected(message, "{ viewer { " + repeatAnalysis(6) + "} }");
+		assertRejected(message, "{ " + repeatAnalysis(3) + "v1: viewer { " + repeatAnalysis(3) + "} }");
+		assertRejected(message, "{ v1: viewer { " + repeatAnalysis(3) + "} v2: viewer { " + repeatAnalysis(3) + "} }");
+	}
+
+	@Test
+	public void testDifferentAnalysesCountedTogether() {
+		String analyses =
+			"sequenceAnalysis(sequences: []) { __typename } " +
+			"sequenceReadsAnalysis(sequenceReads: []) { __typename } " +
+			"patternAnalysis(patterns: []) { __typename } ";
+		assertAllowed("{ " + analyses + repeatAnalysis(2) + "}");
+		assertRejected("Too many analyses", "{ " + analyses + repeatAnalysis(3) + "}");
+	}
+
+	@Test
+	public void testTooManyAnalysesInFragmentsRejected() {
+		assertRejected(
+			"Too many analyses",
+			"{ ... { " + repeatAnalysis(3) + "} viewer { ...F } } " +
+			"fragment F on Viewer { " + repeatAnalysis(3) + "}");
+	}
+
+	@Test
+	public void testOtherOperationsNotCounted() {
+		ExecutionResult result = GRAPHQL.execute(ExecutionInput.newExecutionInput()
+			.query("query A { " + repeatAnalysis(5) + "} query B { " + repeatAnalysis(5) + "}")
+			.operationName("A")
+			.build());
+		assertTrue(result.getErrors().toString(), result.getErrors().isEmpty());
+	}
+
 	@Test(timeout = 10000)
 	public void testNestedFragmentsRejected() {
 		int depth = 40;
