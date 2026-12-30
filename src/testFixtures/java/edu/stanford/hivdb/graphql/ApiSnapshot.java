@@ -23,6 +23,8 @@ import static org.junit.Assert.assertNotNull;
 
 import java.io.IOException;
 import java.io.InputStream;
+import java.math.BigDecimal;
+import java.math.MathContext;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -32,6 +34,7 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import java.util.regex.Pattern;
 
 import edu.stanford.hivdb.utilities.Json;
 import edu.stanford.hivdb.viruses.Virus;
@@ -57,6 +60,8 @@ import graphql.schema.idl.SchemaPrinter;
  * check the difference before the commit.
  */
 public class ApiSnapshot {
+
+	private static final Pattern LONG_DECIMAL = Pattern.compile("-?\\d+\\.\\d{10,}(E-?\\d+)?");
 
 	private final GraphQLSchema schema;
 	private final GraphQL graphQL;
@@ -148,7 +153,7 @@ public class ApiSnapshot {
 
 	private void assertExpected(String fileName, String actual) throws IOException {
 		String path = folder.isEmpty() ? fileName : folder + "/" + fileName;
-		actual = actual.stripTrailing() + "\n";
+		actual = roundDecimals(actual.stripTrailing() + "\n");
 		if (System.getenv("UPDATE_EXPECTED") != null) {
 			Path file = Path.of("src/test/resources/expected", path);
 			Files.createDirectories(file.getParent());
@@ -157,8 +162,17 @@ public class ApiSnapshot {
 		}
 		try (InputStream stream = ApiSnapshot.class.getResourceAsStream("/expected/" + path)) {
 			assertNotNull("No such file: " + path, stream);
-			assertEquals(path, new String(stream.readAllBytes(), StandardCharsets.UTF_8), actual);
+			assertEquals(path, roundDecimals(new String(stream.readAllBytes(), StandardCharsets.UTF_8)), actual);
 		}
+	}
+
+	/**
+	 * Rounds long decimals to 12 digits. The last digits of a calculation may
+	 * not be the same on Intel and ARM: 5.0 or 4.999999999999999.
+	 */
+	static String roundDecimals(String json) {
+		return LONG_DECIMAL.matcher(json).replaceAll(number -> String.valueOf(
+			new BigDecimal(number.group()).round(new MathContext(12)).doubleValue()));
 	}
 
 	/**
