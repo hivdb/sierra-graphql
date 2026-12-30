@@ -21,6 +21,7 @@ package edu.stanford.hivdb.graphql;
 import graphql.schema.*;
 
 import static graphql.Scalars.*;
+import static graphql.scalars.ExtendedScalars.GraphQLLong;
 import static graphql.schema.GraphQLObjectType.newObject;
 import static graphql.schema.GraphQLInputObjectType.newInputObject;
 import static graphql.schema.GraphQLCodeRegistry.newCodeRegistry;

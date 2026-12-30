@@ -19,6 +19,7 @@
 package edu.stanford.hivdb.graphql;
 
 import graphql.GraphQL;
+import graphql.parser.ParserOptions;
 import graphql.schema.*;
 import graphql.schema.GraphQLCodeRegistry.Builder;
 
@@ -74,6 +75,8 @@ public class SierraSchema {
 
 	private static int MAXIMUM_SEQUENCES_PER_PAYLOAD;
 	private static int MAXIMUM_FIELDS_PER_QUERY;
+	private static final int MAXIMUM_QUERY_CHARACTERS = 10 * 1024 * 1024;
+	private static final int MAXIMUM_QUERY_TOKENS = 100000;
 	private static Map<Virus<?>, GraphQLSchema> schemaSingletons = new HashMap<>();
 
 	static {
@@ -88,6 +91,15 @@ public class SierraSchema {
 			maxFields = "500";
 		}
 		MAXIMUM_FIELDS_PER_QUERY = Integer.parseInt(maxFields);
+
+		// The default limits of graphql-java (1 MB and 15,000 tokens) are too
+		// low for clients which write sequences or reads in the query itself
+		// instead of sending them as variables.
+		ParserOptions.setDefaultOperationParserOptions(
+			ParserOptions.getDefaultOperationParserOptions().transform(builder -> builder
+				.maxCharacters(MAXIMUM_QUERY_CHARACTERS)
+				.maxTokens(MAXIMUM_QUERY_TOKENS)
+				.maxWhitespaceTokens(MAXIMUM_QUERY_CHARACTERS)));
 	}
 
 	private static <VirusT extends Virus<VirusT>> DataFetcher<List<AlignedSequence<VirusT>>> makeSequenceAnalysisDataFetcher(VirusT virusIns) {

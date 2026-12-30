@@ -20,6 +20,8 @@ package edu.stanford.hivdb.graphql;
 
 import graphql.schema.*;
 import static graphql.Scalars.*;
+import static graphql.scalars.ExtendedScalars.GraphQLChar;
+import static graphql.scalars.ExtendedScalars.GraphQLLong;
 import static graphql.schema.GraphQLObjectType.newObject;
 import static graphql.schema.GraphQLCodeRegistry.newCodeRegistry;
 import static graphql.schema.FieldCoordinates.coordinates;

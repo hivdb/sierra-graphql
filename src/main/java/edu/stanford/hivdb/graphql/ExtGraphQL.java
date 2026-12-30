@@ -26,7 +26,7 @@ import java.util.Set;
 
 import graphql.schema.DataFetcher;
 import graphql.schema.DataFetchingEnvironment;
-import graphql.schema.PropertyDataFetcher;
+import graphql.schema.GraphQLEnumType;
 import graphql.schema.PropertyDataFetcherHelper;
 
 public class ExtGraphQL {
@@ -35,12 +35,15 @@ public class ExtGraphQL {
 		return env.getSource();
 	};
 	
-	public static class ExtPropertyDataFetcher<T> extends PropertyDataFetcher<T> {
+	/**
+	 * Doesn't extend PropertyDataFetcher: since version 20, graphql-java calls
+	 * another method of that class, which would bypass `get` below.
+	 */
+	public static class ExtPropertyDataFetcher<T> implements DataFetcher<T> {
 
 		private final String propertyName;
 
 		public ExtPropertyDataFetcher(String propertyName) {
-			super(propertyName);
 			this.propertyName = propertyName;
 		}
 
@@ -72,9 +75,23 @@ public class ExtGraphQL {
 
 	}
 	
+	/**
+	 * Builds an enum whose values depend on the data of a virus. GraphQL
+	 * doesn't allow an empty enum, but some viruses have for example no drugs.
+	 */
+	public static GraphQLEnumType buildEnum(GraphQLEnumType.Builder builder) {
+		GraphQLEnumType enumType = builder.build();
+		if (enumType.getValues().isEmpty()) {
+			enumType = builder
+				.value("NOT_AVAILABLE", "NOT_AVAILABLE", "Placeholder, never returned.")
+				.build();
+		}
+		return enumType;
+	}
+
 	public static Object getPropertyViaMethod(String propertyName, Object source, DataFetchingEnvironment environment) {
 		Object defaultMethod = PropertyDataFetcherHelper.getPropertyValue(
-			propertyName, source, environment.getFieldType(), environment);
+			propertyName, source, environment.getFieldType(), () -> environment);
 		if (defaultMethod != null) {
 			return defaultMethod;
 		}
@@ -82,7 +99,7 @@ public class ExtGraphQL {
 			Method method = source.getClass().getMethod(propertyName);
       return method.invoke(source);
 		} catch (NoSuchMethodException e) {
-			if (propertyName == "text") {
+			if ("text".equals(propertyName)) {
 				return getPropertyViaMethod("toString", source, environment);
 			}
 			return getPropertyViaField(source, propertyName);

@@ -29,7 +29,8 @@ import graphql.ExecutionResult;
 import graphql.execution.AbortExecutionException;
 import graphql.execution.ExecutionContext;
 import graphql.execution.instrumentation.InstrumentationContext;
-import graphql.execution.instrumentation.SimpleInstrumentation;
+import graphql.execution.instrumentation.InstrumentationState;
+import graphql.execution.instrumentation.SimplePerformantInstrumentation;
 import graphql.execution.instrumentation.parameters.InstrumentationExecuteOperationParameters;
 import graphql.execution.instrumentation.parameters.InstrumentationValidationParameters;
 import graphql.introspection.Introspection;
@@ -68,7 +69,7 @@ import graphql.validation.ValidationError;
  *    selection already has. Selecting other fields of the repeated type,
  *    e.g. `drugs { drugClass { name } }`, is still allowed.
  */
-public class QueryLimitInstrumentation extends SimpleInstrumentation {
+public class QueryLimitInstrumentation extends SimplePerformantInstrumentation {
 
 	private final int maxFields;
 
@@ -78,15 +79,17 @@ public class QueryLimitInstrumentation extends SimpleInstrumentation {
 
 	@Override
 	public InstrumentationContext<List<ValidationError>> beginValidation(
-		InstrumentationValidationParameters parameters
+		InstrumentationValidationParameters parameters,
+		InstrumentationState state
 	) {
 		new FieldCounter(parameters.getDocument()).count();
-		return super.beginValidation(parameters);
+		return super.beginValidation(parameters, state);
 	}
 
 	@Override
 	public InstrumentationContext<ExecutionResult> beginExecuteOperation(
-		InstrumentationExecuteOperationParameters parameters
+		InstrumentationExecuteOperationParameters parameters,
+		InstrumentationState state
 	) {
 		ExecutionContext context = parameters.getExecutionContext();
 		new CycleChecker(context.getGraphQLSchema(), context.getFragmentsByName())
@@ -96,7 +99,7 @@ public class QueryLimitInstrumentation extends SimpleInstrumentation {
 				context.getGraphQLSchema().getQueryType(),
 				Collections.emptySet()
 			);
-		return super.beginExecuteOperation(parameters);
+		return super.beginExecuteOperation(parameters, state);
 	}
 
 	/**

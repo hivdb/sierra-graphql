@@ -40,7 +40,7 @@ public class DrugResistanceAlgorithmDef {
 			for (DrugResistanceAlgorithm<?> alg : virusIns.getDrugResistAlgorithms()) {
 				builder.value(alg.getEnumCompatName(), alg.getName());
 			}
-			return builder.build();
+			return ExtGraphQL.buildEnum(builder);
 		
 		}
 	);

@@ -38,7 +38,7 @@ public class SubtypeDef {
 			for (Genotype<?> subtype : Virus.getInstance(name).getGenotypes()) {
 				oSubtypeBuilder = oSubtypeBuilder.value(subtype.getIndexName(), subtype.getIndexName());
 			}
-			return oSubtypeBuilder.build();
+			return ExtGraphQL.buildEnum(oSubtypeBuilder);
 		}
 	);
 

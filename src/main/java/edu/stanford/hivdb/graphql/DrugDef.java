@@ -39,7 +39,7 @@ public class DrugDef {
 				String drugText = drug.toString();
 				newDrugClassEnum.value(drugText, drugText);
 			}
-			return newDrugClassEnum.build();
+			return ExtGraphQL.buildEnum(newDrugClassEnum);
 		}
 	);
 

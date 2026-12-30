@@ -4,6 +4,7 @@ import graphql.schema.*;
 import graphql.schema.GraphQLFieldDefinition.Builder;
 
 import static graphql.Scalars.*;
+import static graphql.scalars.ExtendedScalars.GraphQLLong;
 import static graphql.schema.GraphQLObjectType.newObject;
 
 import java.util.Arrays;
