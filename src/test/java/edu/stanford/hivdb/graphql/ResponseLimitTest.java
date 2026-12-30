@@ -129,7 +129,7 @@ public class ResponseLimitTest {
 			"allGeneSequenceReads { internalJsonAllPositionCodonReads allPositionCodonReads { position totalReads " +
 			"codonReads { codon reads refAminoAcid aminoAcid proportion codonPercent aaPercent isReference isDRM } } } } }";
 		for (int numSamples : new int[] {1, 20}) {
-			List<Map<String, Object>> samples = Collections.nCopies(numSamples, Map.of("name", "sample", "allReads", allReads));
+			List<Map<String, Object>> samples = Collections.nCopies(numSamples, Map.of("name", "sample", "strain", "HIV1", "allReads", allReads));
 			ExecutionResult result = SierraSchema.makeGraphQL(VIRUS).execute(
 				ExecutionInput.newExecutionInput().query(query).variables(Map.of("samples", samples)).build());
 			assertAllowed(result);
