@@ -255,6 +255,7 @@ public class MutationSetDef {
 				break;
 			case DRP:
 				mutations = mutations.getAtDRPMutations();
+				break;
 			case notDRM:
 				mutations = mutations.subtractsBy(mutations.getDRMs());
 				break;

@@ -49,6 +49,18 @@ public class SequenceReadsAnalysisTest {
 	}
 
 	@Test
+	public void testCodonReadsWithoutLimits() {
+		Object gene = at(analyzeReads(
+			List.of(reads("PR", 30, "GAT", 90, "AAT", 10)),
+			"allGeneSequenceReads { allPositionCodonReads { codonReads { reads } nulls: codonReads(maxProportion: null, minProportion: null) { reads } } " +
+			"internalJsonAllPositionCodonReads }"
+		), "allGeneSequenceReads", 0);
+		assertEquals(List.of(90L, 10L), all(at(gene, "allPositionCodonReads", 0, "codonReads"), "reads"));
+		assertEquals(List.of(90L, 10L), all(at(gene, "allPositionCodonReads", 0, "nulls"), "reads"));
+		assertTrue(((String) at(gene, "internalJsonAllPositionCodonReads")).contains("\"codon\":\"AAT\""));
+	}
+
+	@Test
 	public void testCodonReadsAsJson() {
 		String json = (String) at(analyzeReads(
 			List.of(reads("PR", 30, "GAT", 90, "AAT", 10)),
@@ -139,6 +151,13 @@ public class SequenceReadsAnalysisTest {
 		assertEquals(
 			List.of(Map.of("cutoff", 16L, "count", 1), Map.of("cutoff", 32L, "count", 0)),
 			at(histogram, "drmSites"));
+
+		histogram = at(analyzeReads(
+			List.of(reads("RT", 41, "ATG", 90, "TTG", 20)), "histogramByCodonReads { drmSites { cutoff } }"
+		), "histogramByCodonReads");
+		assertEquals(
+			List.of(16L, 32L, 64L, 128L, 256L, 512L, 1024L, 2048L),
+			all(at(histogram, "drmSites"), "cutoff"));
 	}
 
 	@Test

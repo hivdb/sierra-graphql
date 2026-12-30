@@ -63,6 +63,8 @@ public class MutationFilterTest {
 	public void testMutationLists() {
 		assertOptions("M41L T69ins K103N M184I", "DRM", "SDRM", "TSM");
 		assertOptions("W88* L100W D250DHN", "notDRM", "notSDRM", "notTSM");
+		// all changes at the positions of DRMs, including the DRMs
+		assertOptions("M41L T69ins L100W K103N M184I", "DRP");
 		assertOptions("W88*", "APOBEC", "STOPCODON");
 		assertOptions("M184I", "APOBEC_DRM");
 		assertOptions("T69ins", "INSERTION");

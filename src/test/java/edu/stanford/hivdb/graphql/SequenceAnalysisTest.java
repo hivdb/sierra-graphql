@@ -143,6 +143,17 @@ public class SequenceAnalysisTest {
 	}
 
 	@Test
+	public void testDrugScoresOfOneDrugClass() {
+		Object analysis = analyzeSequence(SEQUENCE,
+			"drugResistance(includeGenes: [RT]) { drugScores(drugClass: NNRTI) { drugClass { name } } all: drugScores(drugClass: null) { drugClass { name } } }");
+		assertEquals(
+			List.of(Map.of("name", "NNRTI")),
+			all(at(analysis, "drugResistance", 0, "drugScores"), "drugClass").stream().distinct().toList());
+		assertEquals(
+			2, all(at(analysis, "drugResistance", 0, "all"), "drugClass").stream().distinct().count());
+	}
+
+	@Test
 	public void testAlgorithmComparison() {
 		Object analysis = analyzeSequence(SEQUENCE,
 			"none: algorithmComparison { drugClass { name } } " +
