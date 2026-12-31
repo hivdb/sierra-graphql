@@ -95,7 +95,7 @@ public class SequenceAnalysisTest {
 		assertTrue(((List<?>) at(analysis, "all")).size() > 100);
 		assertEquals("B", at(analysis, "subtypes", 0, "name"));
 		assertEquals(best, at(analysis, "subtypes", 0, "display"));
-		assertEquals(best, String.format("B (%.2f%%)", at(analysis, "subtypes", 0, "distancePcnt")));
+		assertEquals(best, String.format("B (%.2f%%)", (Double) at(analysis, "subtypes", 0, "distancePcnt")));
 	}
 
 	@Test

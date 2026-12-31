@@ -70,8 +70,8 @@ public class ResponseLimitTest {
 	private static void assertSize(String query) {
 		ExecutionResult result = execute(Long.MAX_VALUE / 2, query);
 		assertAllowed(result);
-		int size = new com.google.gson.GsonBuilder().serializeNulls().create()
-			.toJson((Object) result.getData()).length();
+		Object data = result.getData();
+		int size = new com.google.gson.GsonBuilder().serializeNulls().create().toJson(data).length();
 		assertAllowed(execute(size * 13 / 10 + 10, query));
 		assertRejected(execute(size * 7 / 10, query));
 	}

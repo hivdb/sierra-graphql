@@ -20,6 +20,7 @@ package edu.stanford.hivdb.graphql;
 
 import java.util.Collections;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.stream.Collectors;
 
@@ -95,7 +96,7 @@ class SequenceReadsInput {
 	}
 
 	private static String toCodon(String codon) {
-		codon = codon.toUpperCase();
+		codon = codon.toUpperCase(Locale.ROOT);
 		return codon.length() < 3 ? (codon + "---").substring(0, 3) : codon;
 	}
 

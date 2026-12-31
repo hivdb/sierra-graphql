@@ -73,9 +73,11 @@ class SchemaDefinition {
 			.document(schema.toString())
 			.parserOptions(ParserOptions.getDefaultSdlParserOptions())
 			.build());
-		document = setDefaultValue(document, "includeGenes", ArrayValue.newArrayValue()
-			.values(virus.getDefaultIncludedGenes().stream().<Value>map(EnumValue::of).toList())
-			.build());
+		ArrayValue.Builder defaultGenes = ArrayValue.newArrayValue();
+		for (String gene : virus.getDefaultIncludedGenes()) {
+			defaultGenes.value(EnumValue.of(gene));
+		}
+		document = setDefaultValue(document, "includeGenes", defaultGenes.build());
 
 		TypeDefinitionRegistry registry;
 		if (algorithm != null) {
