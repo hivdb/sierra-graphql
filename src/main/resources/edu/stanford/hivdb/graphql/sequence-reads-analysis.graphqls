@@ -310,6 +310,13 @@ type DescriptiveStatistics {
 type SequenceReadsHistogram {
   "Usual sites histogram data."
   usualSites: [SequenceReadsHistogramBin]
+  "Usual sites histogram data. This attribute allows to specify the group of treatment and subtype."
+  usualSitesBy(
+    "Specify treatment group."
+    treatment: String = "all",
+    "Specify subtype group."
+    subtype: String = "all"
+  ): [SequenceReadsHistogramBin]
   "Sites with drug resistance mutations histogram data."
   drmSites: [SequenceReadsHistogramBin]
   "Unusual sites histogram data."

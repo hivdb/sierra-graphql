@@ -85,6 +85,9 @@ class SequenceReadsFetchers {
 					Arguments.getNumber(env, "minProportion", 0.))))
 			.type(newTypeWiring("OneCodonReads")
 				.dataFetcher("aaPercent", new PropertyFetcher<>("getAAPercent")))
+			.type(newTypeWiring("SequenceReadsHistogram")
+				.dataFetcher("usualSitesBy", env -> env.<SequenceReadsHistogram<T>>getSource()
+					.getUsualSites(env.getArgument("treatment"), env.getArgument("subtype"))))
 			.type(newTypeWiring("DescriptiveStatistics")
 				.dataFetcher("percentile", SequenceReadsFetchers::getPercentile));
 	}

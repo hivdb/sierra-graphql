@@ -2468,6 +2468,48 @@
                   "count": 1
                 }
               ],
+              "usualSitesBy": [
+                {
+                  "percentStart": 0.1,
+                  "percentStop": 0.20000000000000004,
+                  "count": 1
+                },
+                {
+                  "percentStart": 0.20000000000000004,
+                  "percentStop": 0.49999999999999994,
+                  "count": 1
+                },
+                {
+                  "percentStart": 0.49999999999999994,
+                  "percentStop": 1.0,
+                  "count": 1
+                },
+                {
+                  "percentStart": 1.0,
+                  "percentStop": 2.0000000000000004,
+                  "count": 1
+                },
+                {
+                  "percentStart": 2.0000000000000004,
+                  "percentStop": 5.0,
+                  "count": 1
+                },
+                {
+                  "percentStart": 5.0,
+                  "percentStop": 10.0,
+                  "count": 1
+                },
+                {
+                  "percentStart": 10.0,
+                  "percentStop": 20.000000000000004,
+                  "count": 1
+                },
+                {
+                  "percentStart": 20.000000000000004,
+                  "percentStop": 0.20000000000000004,
+                  "count": 1
+                }
+              ],
               "drmSites": [
                 {
                   "percentStart": 0.1,
@@ -2943,6 +2985,48 @@
             "unusualMutationCount": 0,
             "histogram": {
               "usualSites": [
+                {
+                  "percentStart": 0.1,
+                  "percentStop": 0.20000000000000004,
+                  "count": 1
+                },
+                {
+                  "percentStart": 0.20000000000000004,
+                  "percentStop": 0.49999999999999994,
+                  "count": 1
+                },
+                {
+                  "percentStart": 0.49999999999999994,
+                  "percentStop": 1.0,
+                  "count": 1
+                },
+                {
+                  "percentStart": 1.0,
+                  "percentStop": 2.0000000000000004,
+                  "count": 1
+                },
+                {
+                  "percentStart": 2.0000000000000004,
+                  "percentStop": 5.0,
+                  "count": 1
+                },
+                {
+                  "percentStart": 5.0,
+                  "percentStop": 10.0,
+                  "count": 1
+                },
+                {
+                  "percentStart": 10.0,
+                  "percentStop": 20.000000000000004,
+                  "count": 1
+                },
+                {
+                  "percentStart": 20.000000000000004,
+                  "percentStop": 0.20000000000000004,
+                  "count": 1
+                }
+              ],
+              "usualSitesBy": [
                 {
                   "percentStart": 0.1,
                   "percentStop": 0.20000000000000004,
