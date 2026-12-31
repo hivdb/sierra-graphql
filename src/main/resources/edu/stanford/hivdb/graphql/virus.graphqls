@@ -104,8 +104,6 @@ type DrugResistanceAlgorithm {
   family: String
   "algorithm version."
   version: String
-  "algorithm target strain."
-  strain: Strain
   "Publish date of this version."
   publishDate: String
 }
