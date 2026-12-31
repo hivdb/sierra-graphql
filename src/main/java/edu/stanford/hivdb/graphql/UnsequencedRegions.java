@@ -26,6 +26,7 @@ import edu.stanford.hivdb.sequences.GeneRegions;
 import edu.stanford.hivdb.viruses.Gene;
 import edu.stanford.hivdb.viruses.Virus;
 
+/** Finds the unsequenced regions of a gene in the source of a field. */
 public class UnsequencedRegions {
 
 	private UnsequencedRegions() {}

@@ -50,6 +50,15 @@ public final class GraphQLErrorFormatter {
 
 	private GraphQLErrorFormatter() {}
 
+	/**
+	 * Converts errors to the "errors" of a response. An error which comes from
+	 * an exception gets an id, and the exception is written to the log with
+	 * that id. A message which would show Java internals is replaced by a
+	 * generic message with the id.
+	 *
+	 * @param errors the errors of graphql-java
+	 * @return the errors of the response
+	 */
 	public static List<Map<String, Object>> format(List<GraphQLError> errors) {
 		List<Map<String, Object>> output = new ArrayList<>();
 		ErrorLog errorLog = new ErrorLog();

@@ -71,6 +71,14 @@ public class SierraSchema {
 		return value == null ? defaultValue : Integer.parseInt(value);
 	}
 
+	/**
+	 * Returns the schema of a virus: the shared schema, the extension of the
+	 * virus and their data fetchers. The schema is made once per virus.
+	 *
+	 * @param <T> the virus
+	 * @param virus the virus
+	 * @return the schema
+	 */
 	public static synchronized <T extends Virus<T>> GraphQLSchema makeSchema(T virus) {
 		GraphQLSchema schema = schemas.get(virus);
 		if (schema == null) {

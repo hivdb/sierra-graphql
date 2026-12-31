@@ -20,6 +20,7 @@ package edu.stanford.hivdb.graphql;
 
 import graphql.GraphQLException;
 
+/** Exceptions of the limits of a request. */
 public class Exceptions {
 
 	protected static class NumSequencesLimitExceededException extends GraphQLException {
