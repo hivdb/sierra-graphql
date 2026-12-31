@@ -143,6 +143,16 @@ public class SequenceReadsAnalysisTest {
 	}
 
 	@Test
+	public void testUsualSitesByWithoutData() {
+		List<Map<String, Object>> reads = List.of(reads("RT", 41, "ATG", 90, "TTG", 10));
+		String error = getError(
+			"query ($reads: [SequenceReadsInput]) { sequenceReadsAnalysis(sequenceReads: $reads) { " +
+			"histogram(pcntLowerLimit: 0.01, pcntUpperLimit: 0.2, numBins: 2) { usualSitesBy(treatment: \"naive\", subtype: \"C\") { count } } } }",
+			Map.of("reads", List.of(Map.of("name", "test", "strain", "HIV1", "allReads", reads))));
+		assertTrue(error, error.endsWith("There is no prevalence data for treatment \"naive\" and subtype \"C\"."));
+	}
+
+	@Test
 	public void testHistogramByCodonReads() {
 		Object histogram = at(analyzeReads(
 			List.of(reads("RT", 41, "ATG", 90, "TTG", 20)),
