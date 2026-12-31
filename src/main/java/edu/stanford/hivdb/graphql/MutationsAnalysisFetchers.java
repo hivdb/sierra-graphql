@@ -54,7 +54,9 @@ class MutationsAnalysisFetchers {
 					.toList();
 			})
 			.dataFetcher("mutationPrevalences", env -> MutationFetchers.getPrevalences(
-				MutationSetFetcher.<T>getMutations(env.getSource()), Arguments.getIncludeGenes(env))));
+				MutationSetFetcher.<T>getMutations(env.getSource()), Arguments.getIncludeGenes(env))))
+			.type(newTypeWiring("GeneMutations")
+				.dataFetcher("mutations", new MutationSetFetcher<>(virus)));
 	}
 
 	static <T extends Virus<T>> Triple<Set<Gene<T>>, MutationSet<T>, String> newSource(

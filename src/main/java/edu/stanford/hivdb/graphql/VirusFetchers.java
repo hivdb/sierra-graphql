@@ -24,7 +24,9 @@ import java.util.Map;
 import java.util.stream.Collectors;
 
 import edu.stanford.hivdb.comments.CommentType;
+import edu.stanford.hivdb.drugs.DrugClass;
 import edu.stanford.hivdb.mutations.MutationType;
+import edu.stanford.hivdb.viruses.Gene;
 import edu.stanford.hivdb.viruses.Strain;
 import edu.stanford.hivdb.viruses.Virus;
 import graphql.schema.idl.NaturalEnumValuesProvider;
@@ -52,7 +54,21 @@ class VirusFetchers {
 				.dataFetcher("reference", new PropertyFetcher<>("refSequence"))
 				.dataFetcher("consensus", new PropertyFetcher<>("refSequence"))
 				.dataFetcher("AASize", new PropertyFetcher<>("getAASize"))
-				.dataFetcher("NASize", new PropertyFetcher<>("getNASize")));
+				.dataFetcher("NASize", new PropertyFetcher<>("getNASize")))
+			.type(newTypeWiring("DrugClass")
+				.dataFetcher("gene", env -> getGene(virus, env.<DrugClass<T>>getSource()))
+				.dataFetcher("drugResistMutations", new MutationSetFetcher<>(virus, "drugResistMutations"))
+				.dataFetcher("surveilDrugResistMutations", new MutationSetFetcher<>(virus, "surveilDrugResistMutations"))
+				.dataFetcher("rxSelectedMutations", new MutationSetFetcher<>(virus, "rxSelectedMutations")));
+	}
+
+	/** The gene of a drug class in the main strain, or else in the first strain of the drug class */
+	static <T extends Virus<T>> Gene<T> getGene(T virus, DrugClass<T> drugClass) {
+		Strain<T> strain = virus.getMainStrain();
+		if (!drugClass.supportStrain(strain)) {
+			strain = drugClass.getStrains().stream().sorted().findFirst().orElse(null);
+		}
+		return strain == null ? null : strain.getGene(drugClass.getAbstractGene());
 	}
 
 }

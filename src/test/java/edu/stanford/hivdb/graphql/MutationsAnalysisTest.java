@@ -63,6 +63,32 @@ public class MutationsAnalysisTest {
 	}
 
 	@Test
+	public void testGeneMutationsFilters() {
+		Object analysis = analyzeMutations(List.of("RT:M41L", "RT:V179I", "RT:K103N"),
+			"allGeneMutations { all: mutations { text } " +
+			"drms: mutations(filterOptions: [DRM]) { text } " +
+			"nnrti: mutations(drugClass: NNRTI) { text } } ");
+		assertEquals(List.of("M41L", "K103N", "V179I"), all(at(analysis, "allGeneMutations", 0, "all"), "text"));
+		assertEquals(List.of("M41L", "K103N"), all(at(analysis, "allGeneMutations", 0, "drms"), "text"));
+		assertEquals(List.of("K103N"), all(at(analysis, "allGeneMutations", 0, "nnrti"), "text"));
+	}
+
+	@Test
+	public void testDrugClassFields() {
+		Object nnrti = at(get("{ genes(names: [RT]) { drugClasses { name gene { name nameWithStrain } " +
+			"all: drugResistMutations { text } " +
+			"unfiltered: drugResistMutations(customList: [\"RT:K103N\", \"RT:V179I\"]) { text } " +
+			"custom: drugResistMutations(filterOptions: [CUSTOMLIST], customList: [\"RT:K103N\", \"RT:V179I\"]) { text } } } }"),
+			0, "drugClasses", 1);
+		assertEquals("NNRTI", at(nnrti, "name"));
+		assertEquals(Map.of("name", "RT", "nameWithStrain", "HIV1RT"), at(nnrti, "gene"));
+		assertTrue(all(at(nnrti, "all"), "text").contains("K103HNRST"));
+		// customList is used only with the filter option CUSTOMLIST
+		assertEquals(all(at(nnrti, "all"), "text"), all(at(nnrti, "unfiltered"), "text"));
+		assertEquals(List.of("K103N"), all(at(nnrti, "custom"), "text"));
+	}
+
+	@Test
 	public void testAlgorithmComparison() {
 		Object analysis = analyzeMutations(List.of("RT:K103N"),
 			"none: algorithmComparison { drugClass { name } } " +
