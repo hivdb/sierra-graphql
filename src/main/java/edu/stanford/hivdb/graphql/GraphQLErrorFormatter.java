@@ -1,19 +1,19 @@
 /*
 
-    Copyright (C) 2026 Stanford HIVDB team
+	Copyright (C) 2026 Stanford HIVDB team
 
-    Sierra is free software: you can redistribute it and/or modify
-    it under the terms of the GNU General Public License as published by
-    the Free Software Foundation, either version 3 of the License, or
-    (at your option) any later version.
+	Sierra is free software: you can redistribute it and/or modify
+	it under the terms of the GNU General Public License as published by
+	the Free Software Foundation, either version 3 of the License, or
+	(at your option) any later version.
 
-    Sierra is distributed in the hope that it will be useful,
-    but WITHOUT ANY WARRANTY; without even the implied warranty of
-    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
-    GNU General Public License for more details.
+	Sierra is distributed in the hope that it will be useful,
+	but WITHOUT ANY WARRANTY; without even the implied warranty of
+	MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+	GNU General Public License for more details.
 
-    You should have received a copy of the GNU General Public License
-    along with this program.  If not, see <http://www.gnu.org/licenses/>.
+	You should have received a copy of the GNU General Public License
+	along with this program.  If not, see <http://www.gnu.org/licenses/>.
 */
 
 package edu.stanford.hivdb.graphql;
@@ -50,6 +50,15 @@ public final class GraphQLErrorFormatter {
 
 	private GraphQLErrorFormatter() {}
 
+	/**
+	 * Converts errors to the "errors" of a response. An error which comes from
+	 * an exception gets an id, and the exception is written to the log with
+	 * that id. A message which would show Java internals is replaced by a
+	 * generic message with the id.
+	 *
+	 * @param errors the errors of graphql-java
+	 * @return the errors of the response
+	 */
 	public static List<Map<String, Object>> format(List<GraphQLError> errors) {
 		List<Map<String, Object>> output = new ArrayList<>();
 		ErrorLog errorLog = new ErrorLog();

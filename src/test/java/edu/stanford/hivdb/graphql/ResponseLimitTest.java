@@ -1,19 +1,19 @@
 /*
 
-    Copyright (C) 2026 Stanford HIVDB team
+	Copyright (C) 2026 Stanford HIVDB team
 
-    Sierra is free software: you can redistribute it and/or modify
-    it under the terms of the GNU General Public License as published by
-    the Free Software Foundation, either version 3 of the License, or
-    (at your option) any later version.
+	Sierra is free software: you can redistribute it and/or modify
+	it under the terms of the GNU General Public License as published by
+	the Free Software Foundation, either version 3 of the License, or
+	(at your option) any later version.
 
-    Sierra is distributed in the hope that it will be useful,
-    but WITHOUT ANY WARRANTY; without even the implied warranty of
-    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
-    GNU General Public License for more details.
+	Sierra is distributed in the hope that it will be useful,
+	but WITHOUT ANY WARRANTY; without even the implied warranty of
+	MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+	GNU General Public License for more details.
 
-    You should have received a copy of the GNU General Public License
-    along with this program.  If not, see <http://www.gnu.org/licenses/>.
+	You should have received a copy of the GNU General Public License
+	along with this program.  If not, see <http://www.gnu.org/licenses/>.
 */
 
 package edu.stanford.hivdb.graphql;
@@ -70,8 +70,8 @@ public class ResponseLimitTest {
 	private static void assertSize(String query) {
 		ExecutionResult result = execute(Long.MAX_VALUE / 2, query);
 		assertAllowed(result);
-		int size = new com.google.gson.GsonBuilder().serializeNulls().create()
-			.toJson((Object) result.getData()).length();
+		Object data = result.getData();
+		int size = new com.google.gson.GsonBuilder().serializeNulls().create().toJson(data).length();
 		assertAllowed(execute(size * 13 / 10 + 10, query));
 		assertRejected(execute(size * 7 / 10, query));
 	}

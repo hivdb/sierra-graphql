@@ -1,19 +1,19 @@
 /*
 
-    Copyright (C) 2026 Stanford HIVDB team
+	Copyright (C) 2026 Stanford HIVDB team
 
-    Sierra is free software: you can redistribute it and/or modify
-    it under the terms of the GNU General Public License as published by
-    the Free Software Foundation, either version 3 of the License, or
-    (at your option) any later version.
+	Sierra is free software: you can redistribute it and/or modify
+	it under the terms of the GNU General Public License as published by
+	the Free Software Foundation, either version 3 of the License, or
+	(at your option) any later version.
 
-    Sierra is distributed in the hope that it will be useful,
-    but WITHOUT ANY WARRANTY; without even the implied warranty of
-    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
-    GNU General Public License for more details.
+	Sierra is distributed in the hope that it will be useful,
+	but WITHOUT ANY WARRANTY; without even the implied warranty of
+	MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+	GNU General Public License for more details.
 
-    You should have received a copy of the GNU General Public License
-    along with this program.  If not, see <http://www.gnu.org/licenses/>.
+	You should have received a copy of the GNU General Public License
+	along with this program.  If not, see <http://www.gnu.org/licenses/>.
 */
 
 package edu.stanford.hivdb.graphql;
@@ -60,6 +60,32 @@ public class MutationsAnalysisTest {
 		assertEquals(
 			List.of(Map.of("boundMutation", Map.of("text", "M46I"), "matched", List.of(Map.of("AA", "I")))),
 			at(analysis, "mutationPrevalences"));
+	}
+
+	@Test
+	public void testGeneMutationsFilters() {
+		Object analysis = analyzeMutations(List.of("RT:M41L", "RT:V179I", "RT:K103N"),
+			"allGeneMutations { all: mutations { text } " +
+			"drms: mutations(filterOptions: [DRM]) { text } " +
+			"nnrti: mutations(drugClass: NNRTI) { text } } ");
+		assertEquals(List.of("M41L", "K103N", "V179I"), all(at(analysis, "allGeneMutations", 0, "all"), "text"));
+		assertEquals(List.of("M41L", "K103N"), all(at(analysis, "allGeneMutations", 0, "drms"), "text"));
+		assertEquals(List.of("K103N"), all(at(analysis, "allGeneMutations", 0, "nnrti"), "text"));
+	}
+
+	@Test
+	public void testDrugClassFields() {
+		Object nnrti = at(get("{ genes(names: [RT]) { drugClasses { name gene { name nameWithStrain } " +
+			"all: drugResistMutations { text } " +
+			"unfiltered: drugResistMutations(customList: [\"RT:K103N\", \"RT:V179I\"]) { text } " +
+			"custom: drugResistMutations(filterOptions: [CUSTOMLIST], customList: [\"RT:K103N\", \"RT:V179I\"]) { text } } } }"),
+			0, "drugClasses", 1);
+		assertEquals("NNRTI", at(nnrti, "name"));
+		assertEquals(Map.of("name", "RT", "nameWithStrain", "HIV1RT"), at(nnrti, "gene"));
+		assertTrue(all(at(nnrti, "all"), "text").contains("K103HNRST"));
+		// customList is used only with the filter option CUSTOMLIST
+		assertEquals(all(at(nnrti, "all"), "text"), all(at(nnrti, "unfiltered"), "text"));
+		assertEquals(List.of("K103N"), all(at(nnrti, "custom"), "text"));
 	}
 
 	@Test
