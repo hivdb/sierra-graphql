@@ -134,10 +134,22 @@ public class SequenceReadsAnalysisTest {
 		List<Map<String, Object>> reads = List.of(reads("RT", 41, "ATG", 90, "TTG", 10), reads("RT", 42, "GAA", 100));
 		Object histogram = at(analyzeReads(reads,
 			"histogram(pcntLowerLimit: 0.01, pcntUpperLimit: 0.2, numBins: 2, cumulative: false) { numPositions " +
-			"drmSites { percentStart percentStop count } usualSites { count } }"), "histogram");
+			"drmSites { percentStart percentStop count } usualSites { count } " +
+			"naiveB: usualSitesBy(treatment: \"all\", subtype: \"all\") { count } }"), "histogram");
 		assertEquals(2, at(histogram, "numPositions"));
 		assertEquals(2, ((List<?>) at(histogram, "drmSites")).size());
 		assertEquals(1, all(at(histogram, "drmSites"), "count").stream().mapToInt(n -> (Integer) n).sum());
+		assertEquals(at(histogram, "usualSites"), at(histogram, "naiveB"));
+	}
+
+	@Test
+	public void testUsualSitesByWithoutData() {
+		List<Map<String, Object>> reads = List.of(reads("RT", 41, "ATG", 90, "TTG", 10));
+		String error = getError(
+			"query ($reads: [SequenceReadsInput]) { sequenceReadsAnalysis(sequenceReads: $reads) { " +
+			"histogram(pcntLowerLimit: 0.01, pcntUpperLimit: 0.2, numBins: 2) { usualSitesBy(treatment: \"naive\", subtype: \"C\") { count } } } }",
+			Map.of("reads", List.of(Map.of("name", "test", "strain", "HIV1", "allReads", reads))));
+		assertTrue(error, error.endsWith("There is no prevalence data for treatment \"naive\" and subtype \"C\"."));
 	}
 
 	@Test

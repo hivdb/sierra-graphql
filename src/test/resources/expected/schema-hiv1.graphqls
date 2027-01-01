@@ -960,6 +960,13 @@ type SequenceReadsHistogram {
   unusualSites: [SequenceReadsHistogramBin]
   "Usual sites histogram data."
   usualSites: [SequenceReadsHistogramBin]
+  "Usual sites histogram data. This attribute allows to specify the group of treatment and subtype."
+  usualSitesBy(
+    "Specify subtype group."
+    subtype: String = "all",
+    "Specify treatment group."
+    treatment: String = "all"
+  ): [SequenceReadsHistogramBin]
 }
 
 "A single bin data of the histogram."
